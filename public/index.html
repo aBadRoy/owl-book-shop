@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owl Book Shop - Learn Security Through Practice</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="owl-icon">🦉</span> Owl Book Shop
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/books">Books</a></li>
+                    <li class="nav-item" id="nav-cart"><a class="nav-link" href="/cart">Cart <span id="cart-count" class="badge bg-danger">0</span></a></li>
+                    <li class="nav-item" id="nav-login"><a class="nav-link" href="/login">Login</a></li>
+                    <li class="nav-item" id="nav-register"><a class="nav-link" href="/register">Register</a></li>
+                    <li class="nav-item dropdown hidden-admin" id="nav-admin">
+                        <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown">Admin</a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="/admin">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="/scoreboard">Scoreboard</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown hidden-admin" id="nav-user">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <span id="user-name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="/profile">Profile</a></li>
+                            <li><a class="dropdown-item" href="/orders">My Orders</a></li>
+                            <li><a class="dropdown-item" href="/scoreboard">Scoreboard</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logout-btn">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <div class="hero">
+            <div class="owl-logo">🦉</div>
+            <h1>Welcome to Owl Book Shop</h1>
+            <p>Your destination for cybersecurity and programming books</p>
+            <div class="search-bar">
+                <input type="text" class="form-control" id="search-input" placeholder="Search books by title, author, or ISBN...">
+            </div>
+            <button class="btn btn-accent mt-3" onclick="searchBooks()">Search Books</button>
+        </div>
+
+        <section class="mb-5">
+            <h2 class="mb-4">Featured Books</h2>
+            <div id="featured-books" class="row g-4">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </section>
+
+        <section class="mb-5">
+            <h2 class="mb-4">Browse by Category</h2>
+            <div class="category-filter" id="categories">
+                <button class="category-btn active" data-category="">All</button>
+            </div>
+            <div id="category-books" class="row g-4"></div>
+        </section>
+
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h3>🦉</h3>
+                            <h5>Learn Security</h5>
+                            <p>Explore vulnerabilities in a safe environment</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h3>🔓</h3>
+                            <h5>Practice Hacking</h5>
+                            <p>Test your skills with real-world challenges</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h3>📚</h3>
+                            <h5>Great Books</h5>
+                            <p>Browse our collection of tech books</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="scoreboard-preview mb-5" id="scoreboard-preview" style="display: none;">
+            <h2 class="mb-4">Top Hackers</h2>
+            <div class="scoreboard" id="top-hackers">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+            <a href="/scoreboard" class="btn btn-outline-accent mt-3">View Full Scoreboard</a>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>🦉 Owl Book Shop - A Vulnerable Application for Security Training</p>
+            <p class="small">⚠️ This is a deliberately vulnerable application. DO NOT deploy to production!</p>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        async function loadFeaturedBooks() {
+            const container = document.getElementById('featured-books');
+            try {
+                const books = await api.get('/books');
+                container.innerHTML = books.slice(0, 4).map(book => createBookCard(book)).join('');
+            } catch (err) {
+                container.innerHTML = '<p class="text-danger">Failed to load books</p>';
+            }
+        }
+
+        async function loadCategories() {
+            try {
+                const categories = await api.get('/categories');
+                const container = document.getElementById('categories');
+                container.innerHTML += categories.map(cat => 
+                    `<button class="category-btn" data-category="${cat}">${cat}</button>`
+                ).join('');
+
+                container.addEventListener('click', async (e) => {
+                    if (e.target.classList.contains('category-btn')) {
+                        document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+                        const category = e.target.dataset.category;
+                        await loadBooksByCategory(category);
+                    }
+                });
+            } catch (err) {
+                console.error('Failed to load categories:', err);
+            }
+        }
+
+        async function loadBooksByCategory(category = '') {
+            const container = document.getElementById('category-books');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            
+            try {
+                let books;
+                if (category) {
+                    books = await api.get(`/books?category=${encodeURIComponent(category)}`);
+                } else {
+                    books = await api.get('/books');
+                }
+                container.innerHTML = books.map(book => createBookCard(book)).join('');
+            } catch (err) {
+                container.innerHTML = '<p class="text-danger">Failed to load books</p>';
+            }
+        }
+
+        async function loadTopHackers() {
+            if (!api.isLoggedIn()) return;
+            
+            const preview = document.getElementById('scoreboard-preview');
+            const container = document.getElementById('top-hackers');
+            preview.style.display = 'block';
+            
+            try {
+                const users = await api.get('/scoreboard');
+                container.innerHTML = users.slice(0, 5).map((user, i) => `
+                    <div class="score-item">
+                        <span>#${i + 1} ${user.name}</span>
+                        <span class="score-badge">${user.score} pts</span>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = '<p>Login to view scores</p>';
+            }
+        }
+
+        async function searchBooks() {
+            const query = document.getElementById('search-input').value;
+            if (!query) return;
+            window.location.href = `/books?search=${encodeURIComponent(query)}`;
+        }
+
+        document.getElementById('search-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchBooks();
+        });
+
+        function createBookCard(book) {
+            return `
+                <div class="col-md-3">
+                    <div class="card">
+                        <img src="${book.image_url || 'https://via.placeholder.com/200x300/1a1a2e/ffffff?text=No+Cover'}" 
+                             class="card-img-top" alt="${book.title}"
+                             onerror="this.src='https://via.placeholder.com/200x300/1a1a2e/ffffff?text=No+Cover'">
+                        <div class="card-body">
+                            <h5 class="card-title">${book.title}</h5>
+                            <p class="card-text">${book.author}</p>
+                            <p class="price">$${book.price.toFixed(2)}</p>
+                            <div class="d-flex gap-2">
+                                <a href="/book/${book.id}" class="btn btn-outline-accent flex-grow-1">View Details</a>
+                                <button class="btn btn-accent" onclick="addToCart(${book.id})">🛒</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function addToCart(bookId) {
+            if (!api.isLoggedIn()) {
+                showToast('Please login to add items to cart', 'warning');
+                window.location.href = '/login';
+                return;
+            }
+            try {
+                await api.post('/cart', { bookId });
+                showToast('Added to cart!', 'success');
+                updateCartCount();
+            } catch (err) {
+                showToast('Failed to add to cart', 'danger');
+            }
+        }
+
+        async function updateCartCount() {
+            if (!api.isLoggedIn()) return;
+            try {
+                const cart = await api.get('/cart');
+                document.getElementById('cart-count').textContent = cart.items.length;
+            } catch (err) {}
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast show bg-${type}`;
+            toast.innerHTML = `<div class="toast-body">${message}</div>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        api.init().then(() => {
+            loadFeaturedBooks();
+            loadCategories();
+            loadBooksByCategory();
+            loadTopHackers();
+            updateCartCount();
+        });
+    </script>
+</body>
+</html>

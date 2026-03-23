@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scoreboard - Owl Book Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="owl-icon">🦉</span> Owl Book Shop
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/books">Books</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/profile">Profile</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/scoreboard">Scoreboard</a></li>
+                    <li class="nav-item" id="nav-admin" style="display: none;">
+                        <a class="nav-link" href="/admin">Admin</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#" id="logout-btn">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <div class="text-center mb-5">
+            <h1>🏆 Scoreboard</h1>
+            <p class="text-muted">Complete challenges to earn points!</p>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="scoreboard mb-4">
+                    <h4 class="mb-3">Top Hackers</h4>
+                    <div id="scoreboard-content">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">🎯 Available Challenges</h5>
+                        <div id="challenges-content">
+                            <div class="loading"><div class="spinner"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Your Stats</h5>
+                        <div class="text-center">
+                            <div style="font-size: 3rem;">🦉</div>
+                            <h3 id="user-name">Loading...</h3>
+                            <p class="price" style="font-size: 2rem;" id="user-score">0</p>
+                            <p class="text-muted">points</p>
+                            <hr>
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <h4 id="solved-count">0</h4>
+                                    <small class="text-muted">Solved</small>
+                                </div>
+                                <div class="col-6">
+                                    <h4 id="rank">-</h4>
+                                    <small class="text-muted">Rank</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">💡 Tips</h5>
+                        <ul class="text-muted">
+                            <li>Explore all pages and features</li>
+                            <li>Look for hidden endpoints</li>
+                            <li>Try SQL injection in search fields</li>
+                            <li>Check the robots.txt file</li>
+                            <li>Inspect JavaScript files</li>
+                            <li>Try manipulating API requests</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>🦉 Owl Book Shop - Security Training Application</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        let challenges = [];
+
+        async function loadScoreboard() {
+            const container = document.getElementById('scoreboard-content');
+            
+            try {
+                const users = await api.get('/scoreboard');
+                
+                if (users.length === 0) {
+                    container.innerHTML = '<p class="text-muted">No scores yet. Be the first!</p>';
+                    return;
+                }
+
+                container.innerHTML = users.map((user, i) => `
+                    <div class="score-item ${i < 3 ? 'border border-warning rounded' : ''}">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="h4 mb-0">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}</span>
+                            <span>${user.name}</span>
+                        </div>
+                        <span class="score-badge">${user.score} pts</span>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = '<p class="text-danger">Failed to load scoreboard</p>';
+            }
+        }
+
+        async function loadChallenges() {
+            const container = document.getElementById('challenges-content');
+            
+            try {
+                challenges = await api.get('/challenges');
+                
+                container.innerHTML = challenges.map(ch => `
+                    <div class="challenge-card p-3 mb-2 ${isSolved(ch) ? 'solved' : ''}" onclick="solveChallenge('${ch.name}')">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${formatChallengeName(ch.name)}</h6>
+                                <small class="text-muted">${ch.description || 'No description'}</small>
+                            </div>
+                            <span class="badge ${getCategoryBadge(ch.category)}">${ch.category}</span>
+                        </div>
+                        <div class="mt-2 d-flex justify-content-between align-items-center">
+                            <small class="text-muted">${ch.hint || 'No hint available'}</small>
+                            <span class="score-badge">${ch.points} pts</span>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = '<p class="text-danger">Failed to load challenges</p>';
+            }
+        }
+
+        function isSolved(challenge) {
+            const user = api.getUser();
+            if (!user) return false;
+            return challenge.solved_by && challenge.solved_by.includes(String(user.id));
+        }
+
+        function formatChallengeName(name) {
+            return name.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        }
+
+        function getCategoryBadge(category) {
+            const badges = {
+                'Injection': 'bg-danger',
+                'XSS': 'bg-warning text-dark',
+                'Broken Access Control': 'bg-primary',
+                'Authentication': 'bg-info',
+                'SSRF': 'bg-success',
+                'Security Misconfiguration': 'bg-secondary'
+            };
+            return badges[category] || 'bg-dark';
+        }
+
+        async function solveChallenge(name) {
+            if (!api.isLoggedIn()) {
+                showToast('Please login to solve challenges', 'warning');
+                return;
+            }
+
+            try {
+                const result = await api.post(`/challenges/${name}/solve`);
+                if (result.points > 0) {
+                    showToast(`Challenge solved! +${result.points} points`, 'success');
+                    loadChallenges();
+                    loadScoreboard();
+                    loadUserStats();
+                } else {
+                    showToast('Already solved', 'info');
+                }
+            } catch (err) {
+                showToast('Challenge not yet solved', 'info');
+            }
+        }
+
+        async function loadUserStats() {
+            const user = api.getUser();
+            if (!user) return;
+
+            document.getElementById('user-name').textContent = user.name || user.email;
+            
+            try {
+                const profile = await api.get('/profile');
+                document.getElementById('user-score').textContent = profile.score || 0;
+                
+                const solvedCount = challenges.filter(ch => 
+                    ch.solved_by && ch.solved_by.includes(String(profile.id))
+                ).length;
+                document.getElementById('solved-count').textContent = solvedCount;
+
+                const users = await api.get('/scoreboard');
+                const rank = users.findIndex(u => u.id === profile.id) + 1;
+                document.getElementById('rank').textContent = rank > 0 ? `#${rank}` : '-';
+            } catch (err) {
+                console.error('Failed to load user stats');
+            }
+        }
+
+        api.init().then(() => {
+            loadScoreboard();
+            loadChallenges();
+            loadUserStats();
+
+            const user = api.getUser();
+            if (user && user.role === 'admin') {
+                document.getElementById('nav-admin').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

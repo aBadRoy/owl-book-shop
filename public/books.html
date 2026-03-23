@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Books - Owl Book Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="owl-icon">🦉</span> Owl Book Shop
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/books">Books</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/cart">Cart <span id="cart-count" class="badge bg-danger">0</span></a></li>
+                    <li class="nav-item" id="nav-login"><a class="nav-link" href="/login">Login</a></li>
+                    <li class="nav-item" id="nav-register"><a class="nav-link" href="/register">Register</a></li>
+                    <li class="nav-item dropdown hidden-admin" id="nav-admin">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Admin</a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="/admin">Dashboard</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown hidden-admin" id="nav-user">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <span id="user-name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="/profile">Profile</a></li>
+                            <li><a class="dropdown-item" href="/orders">My Orders</a></li>
+                            <li><a class="dropdown-item" href="/scoreboard">Scoreboard</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logout-btn">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <h1 class="mb-4">📚 Book Catalog</h1>
+        
+        <div class="search-bar mb-4">
+            <input type="text" class="form-control" id="search-input" placeholder="Search by title, author, or ISBN (try SQL injection here!)">
+            <button class="btn btn-accent mt-2" onclick="searchBooks()">Search</button>
+        </div>
+
+        <div class="category-filter" id="categories">
+            <button class="category-btn active" data-category="">All</button>
+        </div>
+
+        <div id="books-container" class="row g-4">
+            <div class="loading"><div class="spinner"></div></div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>🦉 Owl Book Shop - Security Training Application</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        let allBooks = [];
+
+        async function loadBooks() {
+            const container = document.getElementById('books-container');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                allBooks = await api.get('/books');
+                displayBooks(allBooks);
+            } catch (err) {
+                container.innerHTML = '<p class="text-danger">Failed to load books</p>';
+            }
+        }
+
+        async function loadCategories() {
+            try {
+                const categories = await api.get('/categories');
+                const container = document.getElementById('categories');
+                container.innerHTML = '<button class="category-btn active" data-category="">All</button>';
+                container.innerHTML += categories.map(cat => 
+                    `<button class="category-btn" data-category="${cat}">${cat}</button>`
+                ).join('');
+
+                container.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('category-btn')) {
+                        document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+                        const category = e.target.dataset.category;
+                        if (category) {
+                            displayBooks(allBooks.filter(b => b.category === category));
+                        } else {
+                            displayBooks(allBooks);
+                        }
+                    }
+                });
+            } catch (err) {
+                console.error('Failed to load categories:', err);
+            }
+        }
+
+        async function searchBooks() {
+            const query = document.getElementById('search-input').value;
+            const container = document.getElementById('books-container');
+            
+            if (!query) {
+                displayBooks(allBooks);
+                return;
+            }
+
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const books = await api.get(`/books/search?q=${encodeURIComponent(query)}`);
+                displayBooks(books);
+            } catch (err) {
+                container.innerHTML = '<p class="text-danger">Search failed</p>';
+            }
+        }
+
+        document.getElementById('search-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchBooks();
+        });
+
+        function displayBooks(books) {
+            const container = document.getElementById('books-container');
+            
+            if (books.length === 0) {
+                container.innerHTML = '<p class="text-muted">No books found</p>';
+                return;
+            }
+
+            container.innerHTML = books.map(book => `
+                <div class="col-md-3 col-sm-6">
+                    <div class="card">
+                        <img src="${book.image_url || 'https://via.placeholder.com/200x300/1a1a2e/ffffff?text=No+Cover'}" 
+                             class="card-img-top" alt="${book.title}"
+                             onerror="this.src='https://via.placeholder.com/200x300/1a1a2e/ffffff?text=No+Cover'">
+                        <div class="card-body">
+                            <h5 class="card-title">${book.title}</h5>
+                            <p class="card-text">${book.author}</p>
+                            <p class="card-text small text-muted">ISBN: ${book.isbn || 'N/A'}</p>
+                            <p class="price">$${book.price.toFixed(2)}</p>
+                            <div class="d-flex gap-2">
+                                <a href="/book/${book.id}" class="btn btn-outline-accent flex-grow-1">View Details</a>
+                                <button class="btn btn-accent" onclick="addToCart(${book.id})">🛒</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function addToCart(bookId) {
+            if (!api.isLoggedIn()) {
+                showToast('Please login to add items to cart', 'warning');
+                window.location.href = '/login';
+                return;
+            }
+            try {
+                await api.post('/cart', { bookId });
+                showToast('Added to cart!', 'success');
+                updateCartCount();
+            } catch (err) {
+                showToast('Failed to add to cart', 'danger');
+            }
+        }
+
+        async function updateCartCount() {
+            if (!api.isLoggedIn()) return;
+            try {
+                const cart = await api.get('/cart');
+                document.getElementById('cart-count').textContent = cart.items.length;
+            } catch (err) {}
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchQuery = urlParams.get('search');
+        if (searchQuery) {
+            document.getElementById('search-input').value = searchQuery;
+        }
+
+        api.init().then(() => {
+            loadBooks();
+            loadCategories();
+            updateCartCount();
+            if (searchQuery) searchBooks();
+        });
+    </script>
+</body>
+</html>

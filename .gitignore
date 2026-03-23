@@ -1,0 +1,6 @@
+node_modules/
+owlbookshop.db
+*.db
+.DS_Store
+.env
+*.log
