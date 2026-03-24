@@ -1,264 +1,177 @@
 ```
-▓█████  ███▄ ▄███▓ ██▓ ▄████▄   ██████  ███▄ ▄███▓ ██▓ ███▄ ▄███▓▓█████ 
-▓█   ▀ ▓██▒▀█▀ ██▒▓██▒▒██▀ ▀█  ▒██    ▒ ▓██▒▀█▀ ██▒▓██▒▓██▒▀█▀ ██▒▓█   ▀ 
-▒███   ▓██    ▓██░▒██▒▒▓█    ▄ ▒ ░██    ░ ▓██    ▓██░▒██▒    ▓██░▒███   
-▒▓█  ▄ ▒██    ▒██ ░██░▒▓▓▄ ▄██▒  ▒██    ░ ▒██    ▒██ ░██░    ▒██ ░▓█  ▄ 
-▒▓████▒▒██▒   ░██▒░██░▒ ▓███▀ ░ ▒██    ▒ ▒██▒   ░██▒░██░    ░██▒▒████▒
-░▒   ▓▒░ ▒░   ░  ░░▓  ░ ░▒ ▒  ░ ░ ▒▄▄▄▄░ ░ ▒░   ░  ░░▓      ░▓  ░▒ ▓░
-░   ▒▒  ░  ░    ░ ▒ ░  ░   ░      ░▀▀▀▀▄  ░  ░    ░ ▒ ░  ░    ▒ ░ ▒ ░ 
-░          ░    ░ ░  ░ ░          ░  ░▀▀▀▀▒ ░      ░ ░  ░    ░ ░ ░   
-░       ░         ░  ░                  ░         ░         ░     
-                    ░                        ░                    ░   
+  /$$$$$$  /$$$$$$$  /$$$$$$$        /$$$$$$  /$$      /$$ /$$$$$$$   /$$$$$$ 
+ /$$__  $$| $$__  $$| $$__  $$      /$$__  $$| $$  /$ | $$| $$__  $$ /$$__  $$
+| $$  \__/| $$  \ $$| $$  \ $$     | $$  \__/| $$ /$$$| $$| $$  \ $$| $$  \__/
+|  $$$$$$ | $$$$$$$ | $$  | $$     |  $$$$$$ | $$/$$ $$ $$| $$  | $$|  $$$$$$ 
+ \____  $$| $$__  $$| $$  | $$      \____  $$| $$$$_  $$$$| $$  | $$ \____  $$
+ /$$  \ $$| $$  \ $$| $$  | $$      /$$  \ $$| $$$/ \  $$$| $$  | $$ /$$  \ $$
+|  $$$$$$/| $$$$$$$/| $$$$$$$/      |  $$$$$$/| $$/   \  $$| $$$$$$$/|  $$$$$$/
+ \______/ |_______/ |_______/        \______/ |__/     \__/|_______/  \______/ 
+                                                                               
+ /$$$$$$$  /$$    /$$/$$$$$$ /$$   /$$/$$$$$$$/$$$$$$ 
+| $$__  $$| $$   | $$|_  $$_/| $$$ | $$| $$__  $$_  $$
+| $$  \ $$| $$   | $$  | $$  | $$$$| $$| $$  \ $$| $$
+| $$$$$$$/| $$   | $$  | $$  | $$ $$ $$| $$$$$$$  | $$
+| $$__  $$| $$   | $$  | $$  | $$  $$$$| $$__  $$  | $$
+| $$  \ $$| $$   | $$  | $$  | $$\  $$$| $$  \ $$  | $$
+| $$$$$$$/|  $$$$$$/ /$$$$$$ | $$ \  $$| $$$$$$$/ /$$$$$$
+|_______/  \______/  |______/  |__/  \__/|_______/  |______/ 
 ```
 
-# █▀▀ █▀█ █▀█ █▀▀ █▀█ ▄▀█ █▄░█ █▀▄▀█ █▄▄ █▄░█ █▄▀ █▀█ █▄█ █▀▄▀█ █▄▄
-# ██▄ █▀▄ █▄█ ██▄ █▀▄ █▀█ █░▀█ █░▀█ ██▄ █░▀█ ██ █▄█ ██ █░▀█ ██▄
+# OWL-BOOK-SHOP
+### A Vulnerable Web Application for Security Research
 
-### >> OWASP OWL-BOOK-SHOP // SECURITY TRAINING PLATFORM <<
-### >> CREATED BY: BadRoy <<
+---
+
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## ⚠️ WARNING - READ BEFORE PROCEEDING
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+
+This application contains **intentional security vulnerabilities**.
+For educational purposes only. Do not deploy to production.
+Use responsibly.
+
+---
+
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## ▶ GETTING STARTED
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
 
 ```
-╔══════════════════════════════════════════════════════════════════════════════╗
-║  [!] INTENTIONALLY VULNERABLE APPLICATION - EDUCATIONAL USE ONLY             ║
-║  [!] DO NOT DEPLOY TO PRODUCTION - YOU HAVE BEEN WARNED                       ║
-║  [!] AUTHOR NOT RESPONSIBLE FOR ANY MISUSE                                    ║
-╚══════════════════════════════════════════════════════════════════════════════╝
+# Check Node.js
+node --version
+npm --version
+
+# Install dependencies
+npm install
+
+# Start the server
+npm start
+```
+
+Server runs at: `http://localhost:3000`
+
+---
+
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## ▶ DEFAULT CREDENTIALS
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+
+```
+┌─────────────────────────────────────────┐
+│  ADMIN ACCOUNT                         │
+│  ─────────────                         │
+│  Email:    admin@owlbookshop.com        │
+│  Password: admin123                    │
+└─────────────────────────────────────────┘
 ```
 
 ---
 
-## ═══════════════════════════════════════════════════════════════════════════
-##  >> INITIALIZATION SEQUENCE
-## ═══════════════════════════════════════════════════════════════════════════
-
-```
-root@kali:~$ # Check environment
-root@kali:~$ node --version && npm --version
-
-root@kali:~$ # Install dependencies
-root@kali:~$ npm install
-
-root@kali:~$ # Launch vulnerable app
-root@kali:~$ npm start
-
-[+] Server bound to: http://localhost:3000
-[+] Target acquired: OWASP OWL-BOOK-SHOP
-[+] Ready for penetration testing...
-```
-
----
-
-## ═══════════════════════════════════════════════════════════════════════════
-##  >> DEFAULT ACCESS CREDENTIALS
-## ═══════════════════════════════════════════════════════════════════════════
-
-```
-╔═════════════════════════════════════════════════════════════╗
-║  ACCOUNT  │  EMAIL                        │  PASSWORD       ║
-╠═════════════════════════════════════════════════════════════╣
-║  ▓▓▓▓▓▓  │  admin@owlbookshop.com        │  admin123       ║
-╚═════════════════════════════════════════════════════════════╝
-```
-
----
-
-## ═══════════════════════════════════════════════════════════════════════════
-##  >> WEAPONIZE: SQL INJECTION PAYLOAD
-## ═══════════════════════════════════════════════════════════════════════════
-
-```http
-POST /api/login HTTP/1.1
-Host: localhost:3000
-Content-Type: application/json
-
-{
-  "email": "admin@owlbookshop.com'--",
-  "password": "anything"
-}
-```
-
-**Result:** ═══> [✓] AUTHENTICATION BYPASSED - ROOT ACCESS GRANTED
-
----
-
-## ═══════════════════════════════════════════════════════════════════════════
-##  >> TARGET RECON: PROJECT STRUCTURE
-## ═══════════════════════════════════════════════════════════════════════════
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## ▶ PROJECT STRUCTURE
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
 
 ```
 owl-book-shop/
 │
-├── [★] server.js              → MAIN ENTRY POINT
-├── [★] database.js            → VULNERABLE DB HANDLER
-├── [★] package.json          → DEPENDENCIES
+├── server.js              # Main entry point
+├── database.js           # Database initialization
+├── package.json          # Dependencies
 │
 ├── middleware/
-│   └── [!] auth.js            → JWT WEAK SECRET: 'my-secret-key'
+│   └── auth.js           # JWT authentication
 │
 ├── routes/
-│   ├── [!] api.js             → ALL EXPLOITS HERE
-│   └── views.js               → VIEW ROUTING
+│   ├── api.js            # API endpoints
+│   └── views.js          # View routing
 │
 ├── public/
-│   ├── css/styles.css         → STYLING
+│   ├── css/styles.css    # Styles
 │   ├── js/
-│   │   ├── api.js             → CLIENT-SIDE REQUESTS
-│   │   └── app.js             → UTILITIES
+│   │   ├── api.js        # API client
+│   │   └── app.js        # Utilities
 │   │
-│   ├── [!] login.html         → [SQLi] AUTH BYPASS
-│   ├── [!] register.html      → [PRIV ESC] ADMIN REG
-│   ├── [!] books.html         → [SQLi] SEARCH
-│   ├── [!] book-detail.html  → [XSS] STORED
-│   ├── [✓] orders.html        → [IDOR] ORDERS
-│   ├── [✓] profile.html       → [IDOR] PROFILE
-│   ├── [★] admin.html         → [RCE] CMD INJECTION
-│   └── [★] scoreboard.html    → [INFO] CTF LEADERBOARD
+│   ├── index.html        # Home
+│   ├── login.html        # Login
+│   ├── register.html     # Registration
+│   ├── books.html        # Catalog
+│   ├── book-detail.html  # Product page
+│   ├── cart.html         # Shopping cart
+│   ├── checkout.html     # Checkout
+│   ├── orders.html       # Order history
+│   ├── profile.html      # User profile
+│   ├── scoreboard.html   # CTF scoreboard
+│   └── admin.html        # Admin panel
 │
-├── SPEC.md                    → BLUEPRINTS
-└── README.md                  → YOU ARE HERE
+├── SPEC.md               # Technical specification
+└── README.md             # This file
 ```
 
 ---
 
-## ═══════════════════════════════════════════════════════════════════════════
-##  >> VULNERABILITY MATRIX
-## ═══════════════════════════════════════════════════════════════════════════
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## ▶ WHAT'S INSIDE
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+
+This is a deliberately vulnerable Node.js web application featuring:
+
+- SQL Injection vulnerabilities
+- Cross-Site Scripting (XSS)
+- Insecure Direct Object References (IDOR)
+- Broken Authentication
+- Command Injection
+- Security Misconfigurations
+- And more...
+
+Includes 13+ CTF-style challenges. Find them all.
+
+---
+
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## ▶ TECH STACK
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  ID   │  CATEGORY                │  SEVERITY  │  EXPLOIT PATH             │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  A1   │  Broken Access Control   │  ████░░    │  /api/profile/:id        │
-│  A2   │  Cryptographic Failure   │  █████░    │  JWT: my-secret-key       │
-│  A3   │  Injection               │  ██████    │  /api/login               │
-│  A5   │  Security Misconfig      │  ████░░    │  /backup.sql              │
-│  A7   │  Auth Failure            │  ████░░    │  WEAK PASSWORDS           │
-│  A10  │  SSRF                    │  ████░░    │  /api/admin/books         │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### >> EXPLOIT BREAKDOWN:
-
-```
-[A1] BROKEN ACCESS CONTROL
-  ├─ IDOR /api/profile PUT     → Edit any user profile
-  ├─ IDOR /api/orders/:id      → View any order  
-  └─ /admin.html               → Unprotected admin panel
-
-[A2] CRYPTOGRAPHIC FAILURES
-  ├─ MD5 password hashing     → Easy to crack
-  └─ JWT secret: my-secret-key → Forge any token
-
-[A3] INJECTION
-  ├─ SQLi /api/login           → Auth bypass
-  ├─ SQLi /api/books/search    → Data extraction
-  ├─ XSS /api/reviews          → Cookie steal
-  └─ RCE /api/admin/execute    → Shell access
-
-[A5] SECURITY MISCONFIG
-  ├─ /robots.txt               → Hints exposed
-  ├─ /backup.sql               → DB dump
-  └─ Debug mode enabled
-
-[A7] AUTH FAILURES
-  ├─ No rate limiting          → Brute force
-  └─ Weak password policy       → Easy guess
-
-[A10] SSRF
-  └─ Image URL field           → Internal access
+┌────────────────────────────────────────────────┐
+│  Backend     │  Node.js + Express              │
+│  Database    │  SQLite3                        │
+│  Auth        │  JWT                            │
+│  Frontend    │  HTML5 + Bootstrap 5            │
+└────────────────────────────────────────────────┘
 ```
 
 ---
 
-## ═══════════════════════════════════════════════════════════════════════════
-##  >> MISSION: CTF CHALLENGES
-## ═══════════════════════════════════════════════════════════════════════════
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## ▶ TROUBLESHOOTING
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
 
 ```
-┌────┬────────────────────────────┬────────────────────────────┬──────────┐
-│ #  │ CHALLENGE                  │ EXPLOIT                    │ POINTS   │
-├────┼────────────────────────────┼────────────────────────────┼──────────┤
-│ 01 │ [+] Score Manipulation     │ PUT /api/score             │ 10       │
-│ 02 │ [+] Admin Registration     │ POST /api/register         │ 20       │
-│ 03 │ [+] SQLi (Search)          │ GET /api/books/search      │ 30       │
-│ 04 │ [+] SQLi (Login)           │ POST /api/login            │ 30       │
-│ 05 │ [+] Stored XSS             │ POST /api/reviews          │ 40       │
-│ 06 │ [+] Reflected XSS          │ Search query param         │ 40       │
-│ 07 │ [+] IDOR Profile           │ PUT /api/profile?id=X      │ 50       │
-│ 08 │ [+] IDOR Orders            │ GET /api/orders/X          │ 50       │
-│ 09 │ [+] Weak JWT               │ Crack my-secret-key        │ 60       │
-│ 10 │ [+] SSRF                  │ Image URL field            │ 70       │
-│ 11 │ [+] Command Injection     │ POST /api/admin/execute    │ 100      │
-│ 12 │ [+] Hidden Admin           │ Find /admin.html           │ 20       │
-│ 13 │ [+] Scoreboard Access      │ GET /api/scoreboard        │ 10       │
-└────┴────────────────────────────┴────────────────────────────┴──────────┘
+Port in use (3000):
+  Windows:  netstat -ano | findstr :3000
+  Linux:    lsof -ti:3000 | xargs kill -9
+
+Database reset:
+  rm owlbookshop.db && npm start
 ```
 
 ---
 
-## ═══════════════════════════════════════════════════════════════════════════
-##  >> SYSTEM REQUIREMENTS
-## ═══════════════════════════════════════════════════════════════════════════
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## ▶ LEARN MORE
+## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
 
-```
-[+] OPERATION SYSTEM:    Node.js 14+
-[+] DATABASE:            SQLite3 (file-based)
-[+] AUTHENTICATION:     JWT (VULNERABLE)
-[+] FRAMEWORK:           Express.js
-[+] FRONTEND:            HTML5 + Bootstrap 5
-```
-
----
-
-## ═══════════════════════════════════════════════════════════════════════════
-##  >> TROUBLESHOOTING
-## ═══════════════════════════════════════════════════════════════════════════
-
-```
-[!] Port 3000 occupied?
-    → Windows:  netstat -ano | findstr :3000
-    → Linux:    lsof -ti:3000 | xargs kill -9
-    
-[!] Database corrupted?
-    → rm owlbookshop.db && npm start
-    
-[!] Need fresh start?
-    → Ctrl+C → rm -rf node_modules package-lock.json
-    → npm install && npm start
-```
-
----
-
-## ═══════════════════════════════════════════════════════════════════════════
-##  >> REFERENCE MATERIALS
-## ═══════════════════════════════════════════════════════════════════════════
-
-```
-[+] OWASP Top 10          → https://owasp.org/www-project-top-ten/
-[+] PortSwigger Academy  → https://portswigger.net/web-security
-[+] OWASP Juice Shop     → https://owasp.org/www-project-juice-shop/
-[+] JWT.io               → https://jwt.io/ (crack weak secrets)
-[+] SQLMap               → sqlmap -u target
-```
+- OWASP Top 10: https://owasp.org/www-project-top-ten/
+- PortSwigger Academy: https://portswigger.net/web-security
 
 ---
 
 ```
-╔══════════════════════════════════════════════════════════════════════════════╗
-║                                                                              ║
-║  ███████╗███╗   ███╗ █████╗ ███╗   ██╗███████╗██████╗  ██████╗ ██████╗ ████████╗ ║
-║  ██╔════╝████╗ ████║██╔══██╗████╗  ██║██╔════╝██╔══██╗██╔═══██╗██╔══██╗╚══██╔══╝ ║
-║  █████╗  ██╔████╔██║███████║██╔██╗ ██║█████╗  ██████╔╝██║   ██║██████╔╝   ██║    ║
-║  ██╔══╝  ██║╚██╔╝██║██╔══██║██║╚██╗██║██╔══╝  ██╔══██╗██║   ██║██╔══██╗   ██║    ║
-║  ███████╗██║ ╚═╝ ██║██║  ██║██║ ╚████║███████╗██║  ██║╚██████╔╝██║  ██║   ██║    ║
-║  ╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝    ║
-║                                                                              ║
-╠══════════════════════════════════════════════════════════════════════════════╣
-║  PROJECT:     owl-book-shop                                                 ║
-║  AUTHOR:      BadRoy                                                        ║
-║  PURPOSE:     Security Research & Training                                  ║
-║  LICENSE:     MIT                                                            ║
-╚══════════════════════════════════════════════════════════════════════════════╝
-
-root@kali:~$ █
+╔═══════════════════════════════════════════════════════════╗
+║  Created by: BadRoy                                     ║
+║  Project: owl-book-shop                                  ║
+║  Purpose: Security Training & Research                  ║
+║  License: MIT                                           ║
+╚═══════════════════════════════════════════════════════════╝
 ```
