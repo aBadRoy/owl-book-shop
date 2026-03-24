@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results | OWL-SEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --neon-green: #00ff41; --neon-cyan: #00d4ff; }
+        body { background: var(--bg-dark); color: #e0e0e0; font-family: 'JetBrains Mono', monospace; min-height: 100vh; }
+        .scanline { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(transparent 50%, rgba(0, 255, 65, 0.02) 50%); background-size: 100% 4px; pointer-events: none; z-index: 1000; }
+        .navbar { background: rgba(10, 10, 15, 0.95); border-bottom: 1px solid rgba(0, 255, 65, 0.3); padding: 1rem 2rem; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 900; color: var(--neon-green); text-decoration: none; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        h1 { font-family: 'Orbitron', sans-serif; color: #fff; margin-bottom: 2rem; }
+        h1 span { color: var(--neon-green); }
+        .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .book-card { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1); padding: 1.5rem; border-radius: 4px; }
+        .book-card h3 { color: #fff; margin-bottom: 0.5rem; }
+        .book-card .author { color: #666; margin-bottom: 1rem; }
+        .book-card .price { color: var(--neon-green); font-size: 1.2rem; margin: 1rem 0; }
+        .book-card a { color: var(--neon-cyan); text-decoration: none; }
+        .no-results { text-align: center; padding: 4rem; color: #666; }
+        .back-link { color: var(--neon-cyan); text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    <nav class="navbar">
+        <a href="/" class="logo">🦉 OWL-SEC</a>
+    </nav>
+    <div class="container">
+        <a href="/books" class="back-link">← Back to Books</a>
+        <h1>Search: <span>"<%= query %>"</span></h1>
+        
+        <% if (books.length === 0) { %>
+            <div class="no-results">
+                <p style="font-size: 3rem; margin-bottom: 1rem;">🔍</p>
+                <p>No results found</p>
+            </div>
+        <% } else { %>
+            <div class="books-grid">
+                <% books.forEach(book => { %>
+                    <div class="book-card">
+                        <h3><%= book.title %></h3>
+                        <p class="author">by <%= book.author %></p>
+                        <p class="price">$<%= book.price %></p>
+                        <a href="/book/<%= book.id %>">View Details →</a>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </div>
+</body>
+</html>

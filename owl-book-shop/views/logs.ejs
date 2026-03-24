@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logs - Owl Book Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>body { background: #0d1117; min-height: 100vh; }</style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-danger">
+        <div class="container">
+            <a class="navbar-brand" href="/">🦉 Admin Panel</a>
+            <a class="btn btn-outline-light btn-sm" href="/dashboard">← Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h1 class="text-white mb-4">📋 Server Logs</h1>
+        
+        <div class="card p-4 mb-4">
+            <h5 class="text-warning mb-3">⚠️ Path Traversal Vulnerable!</h5>
+            <form>
+                <div class="row">
+                    <div class="col-md-8">
+                        <input type="text" name="file" class="form-control" placeholder="Enter filename...">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-danger w-100">View Log</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <% if (error) { %>
+            <div class="alert alert-danger"><%= error %></div>
+        <% } %>
+
+        <% if (logs) { %>
+            <div class="card p-4 bg-dark">
+                <pre class="text-white" style="max-height: 500px; overflow: auto;"><%= logs.join('\n') %></pre>
+            </div>
+        <% } %>
+    </div>
+</body>
+</html>

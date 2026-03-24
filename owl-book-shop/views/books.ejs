@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Books | OWL-SEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --neon-green: #00ff41; --neon-cyan: #00d4ff; }
+        body { background: var(--bg-dark); color: #e0e0e0; font-family: 'JetBrains Mono', monospace; min-height: 100vh; }
+        .scanline { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(transparent 50%, rgba(0, 255, 65, 0.02) 50%); background-size: 100% 4px; pointer-events: none; z-index: 1000; }
+        .navbar { background: rgba(10, 10, 15, 0.95); border-bottom: 1px solid rgba(0, 255, 65, 0.3); padding: 1rem 2rem; display: flex; justify-content: space-between; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 900; color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green); text-decoration: none; }
+        .logo span { color: var(--neon-cyan); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        h1 { font-family: 'Orbitron', sans-serif; font-size: 2rem; color: #fff; margin-bottom: 2rem; }
+        h1 span { color: var(--neon-green); }
+        .search-box { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; padding: 1.5rem; margin-bottom: 2rem; }
+        .search-box label { display: block; color: var(--neon-green); font-size: 0.8rem; margin-bottom: 1rem; text-transform: uppercase; }
+        .search-form { display: flex; gap: 1rem; }
+        .search-form input { flex: 1; padding: 1rem; background: #0a0a0f; border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; font-family: inherit; }
+        .search-form input:focus { outline: none; border-color: var(--neon-green); }
+        .search-form button { padding: 1rem 2rem; background: transparent; border: 1px solid var(--neon-green); color: var(--neon-green); cursor: pointer; font-family: inherit; }
+        .search-form button:hover { background: var(--neon-green); color: var(--bg-dark); }
+        .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .book-card { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; padding: 1.5rem; transition: all 0.3s; }
+        .book-card:hover { border-color: var(--neon-cyan); transform: translateY(-3px); }
+        .book-card h3 { color: #fff; margin-bottom: 0.5rem; font-size: 1.1rem; }
+        .book-card .author { color: #666; font-size: 0.9rem; margin-bottom: 1rem; }
+        .book-card .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+        .book-card .price { color: var(--neon-green); font-size: 1.2rem; font-weight: bold; }
+        .book-card .category { background: rgba(0, 212, 255, 0.1); color: var(--neon-cyan); padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.7rem; }
+        .book-card a { color: var(--neon-cyan); text-decoration: none; font-size: 0.9rem; }
+        .book-card a:hover { text-decoration: underline; }
+        .back-link { display: inline-block; margin-bottom: 1rem; color: #666; text-decoration: none; }
+        .back-link:hover { color: var(--neon-green); }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    <nav class="navbar">
+        <a href="/" class="logo">🦉 <span>OWL</span>-SEC</a>
+        <% if (user) { %>
+            <a href="/dashboard" style="color: #666; text-decoration: none;">Dashboard</a>
+        <% } %>
+    </nav>
+
+    <div class="container">
+        <a href="/" class="back-link">← Back to Home</a>
+        <h1>📚 <span>Book</span> Database</h1>
+
+        <div class="search-box">
+            <label>// Search Books</label>
+            <form action="/books/search" method="GET" class="search-form">
+                <input type="text" name="query" placeholder="Search by title or author...">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="books-grid">
+            <% books.forEach(book => { %>
+                <div class="book-card">
+                    <h3><%= book.title %></h3>
+                    <p class="author">by <%= book.author %></p>
+                    <p style="color: #888; font-size: 0.85rem;"><%= book.description.substring(0, 100) %>...</p>
+                    <div class="meta">
+                        <span class="price">$<%= book.price %></span>
+                        <span class="category"><%= book.category %></span>
+                    </div>
+                    <a href="/book/<%= book.id %>">View Details →</a>
+                </div>
+            <% }); %>
+        </div>
+    </div>
+</body>
+</html>

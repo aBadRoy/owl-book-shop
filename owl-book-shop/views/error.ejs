@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error | OWL-SEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-dark: #0a0a0f; --neon-red: #ff0040; --neon-green: #00ff41; }
+        body { background: var(--bg-dark); color: #e0e0e0; font-family: 'JetBrains Mono', monospace; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .error-box { text-align: center; }
+        .error-code { font-family: 'Orbitron', sans-serif; font-size: 8rem; color: var(--neon-red); text-shadow: 0 0 50px var(--neon-red); }
+        .error-msg { font-size: 1.5rem; color: #666; margin: 2rem 0; }
+        .error-msg span { color: var(--neon-red); }
+        a { color: var(--neon-green); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="error-box">
+        <div class="error-code">ERR</div>
+        <p class="error-msg"><span>⚠</span> <%= message %></p>
+        <a href="/">← Return Home</a>
+    </div>
+</body>
+</html>

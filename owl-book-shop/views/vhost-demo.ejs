@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Host Demo - Owl Book Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>body { background: #0d1117; min-height: 100vh; }</style>
+</head>
+<body>
+    <nav class="navbar navbar-dark" style="background: rgba(0,0,0,0.5);">
+        <div class="container">
+            <a class="navbar-brand" href="/">🦉 Owl Book Shop</a>
+            <a class="btn btn-outline-light btn-sm" href="/level/impossible">← Back</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h1 class="text-white mb-4">🖥️ Virtual Host Demo (Host Header Attack)</h1>
+        
+        <div class="alert alert-danger mb-4">
+            <h5>⚠️ Host Header Injection!</h5>
+            <p>Try manipulating the Host header to bypass authentication or poison caches.</p>
+        </div>
+
+        <div class="card p-4">
+            <h5 class="text-white mb-3">Current Host: <code class="text-warning"><%= host %></code></h5>
+            
+            <div class="bg-dark p-3 rounded">
+                <h6 class="text-info">Try these techniques:</h6>
+                <ul class="text-white-50">
+                    <li><code>Host: evil.com</code> - Basic injection</li>
+                    <li><code>Host: target.com.evil.com</code> - DNS rebinding</li>
+                    <li><code>Host: 127.0.0.1</code> - Localhost bypass</li>
+                    <li><code>Host: target.com%0d%0aX-Forwarded-Host: evil.com</code> - Header injection</li>
+                </ul>
+            </div>
+
+            <div class="mt-4">
+                <h6 class="text-white">Useful Endpoints:</h6>
+                <ul class="text-white-50">
+                    <li><code>/.well-known/security.txt</code> - Security policy</li>
+                    <li><code>/sitemap.xml</code> - Site map (discloses internal paths)</li>
+                    <li><code>/vhost</code> - This page (reflects host header)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

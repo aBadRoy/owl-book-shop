@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= level.toUpperCase() %> | OWL-SEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --neon-green: #00ff41;
+            --neon-cyan: #00d4ff;
+            --neon-purple: #bf00ff;
+            --neon-red: #ff0040;
+            --neon-yellow: #ffd700;
+        }
+        
+        body {
+            background: var(--bg-dark);
+            color: #e0e0e0;
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+        }
+        
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent 50%, rgba(0, 255, 65, 0.02) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .navbar {
+            background: rgba(10, 10, 15, 0.95);
+            border-bottom: 1px solid rgba(0, 255, 65, 0.3);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+            text-decoration: none;
+        }
+        
+        .logo span { color: var(--neon-cyan); }
+        
+        .back-btn {
+            color: #666;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover { color: var(--neon-green); }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .level-header {
+            text-align: center;
+            padding: 3rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 3rem;
+        }
+        
+        .level-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+        }
+        
+        <% if (level === 'easy') { %>
+            .level-title { color: var(--neon-green); text-shadow: 0 0 30px var(--neon-green); }
+            .border-glow { border-color: var(--neon-green); }
+        <% } else if (level === 'medium') { %>
+            .level-title { color: var(--neon-yellow); text-shadow: 0 0 30px var(--neon-yellow); }
+            .border-glow { border-color: var(--neon-yellow); }
+        <% } else if (level === 'hard') { %>
+            .level-title { color: var(--neon-red); text-shadow: 0 0 30px var(--neon-red); }
+            .border-glow { border-color: var(--neon-red); }
+        <% } else { %>
+            .level-title { color: var(--neon-purple); text-shadow: 0 0 30px var(--neon-purple); }
+            .border-glow { border-color: var(--neon-purple); }
+        <% } %>
+        
+        .level-subtitle {
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .challenges {
+            display: grid;
+            gap: 2rem;
+        }
+        
+        .challenge {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .challenge:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateX(10px);
+        }
+        
+        .challenge-header {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .challenge-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .challenge-meta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .challenge-points {
+            background: rgba(0, 255, 65, 0.1);
+            color: var(--neon-green);
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(0, 255, 65, 0.3);
+        }
+        
+        .challenge-category {
+            color: #666;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .challenge-body {
+            padding: 1.5rem;
+        }
+        
+        .challenge-desc {
+            color: #888;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .endpoints {
+            background: #000;
+            border: 1px solid rgba(0, 255, 65, 0.2);
+            border-radius: 4px;
+            padding: 1rem;
+        }
+        
+        .endpoints-title {
+            color: var(--neon-green);
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .endpoint {
+            color: #888;
+            font-size: 0.9rem;
+            padding: 0.3rem 0;
+            word-break: break-all;
+        }
+        
+        .endpoint code {
+            color: var(--neon-cyan);
+            background: rgba(0, 212, 255, 0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+        }
+        
+        .terminal-hint {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid var(--neon-cyan);
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .terminal-hint span {
+            color: var(--neon-cyan);
+        }
+        
+        .progress-bar {
+            margin-top: 3rem;
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-title {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .progress-track {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        <% if (level === 'easy') { %>
+            .progress-fill { background: var(--neon-green); }
+        <% } else if (level === 'medium') { %>
+            .progress-fill { background: var(--neon-yellow); }
+        <% } else if (level === 'hard') { %>
+            .progress-fill { background: var(--neon-red); }
+        <% } else { %>
+            .progress-fill { background: var(--neon-purple); }
+        <% } %>
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    
+    <nav class="navbar">
+        <a href="/" class="logo">🦉 <span>OWL</span>-SEC</a>
+        <a href="/" class="back-btn">← Back to Home</a>
+    </nav>
+
+    <div class="container">
+        <div class="level-header">
+            <div class="level-title"><%= level.toUpperCase() %></div>
+            <div class="level-subtitle">// <%= vulnerabilities.length %> challenges available //</div>
+        </div>
+
+        <div class="challenges">
+            <% vulnerabilities.forEach((vuln) => { %>
+                <div class="challenge border-glow">
+                    <div class="challenge-header">
+                        <div>
+                            <div class="challenge-name"><%= vuln.name %></div>
+                            <div class="challenge-category"><%= vuln.cwe %> • <%= vuln.category %></div>
+                        </div>
+                        <div class="challenge-meta">
+                            <span class="challenge-points"><%= vuln.points %> PTS</span>
+                        </div>
+                    </div>
+                    <div class="challenge-body">
+                        <div class="endpoints">
+                            <div class="endpoints-title">// Target Endpoints</div>
+                            <% if (vuln.key === 'sqlGet') { %>
+                                <div class="endpoint"><code>/books/search?query=</code></div>
+                                <div class="endpoint"><code>/api/books/search?q=</code></div>
+                                <div class="endpoint"><code>/book/{id}</code></div>
+                            <% } else if (vuln.key === 'sqlPost') { %>
+                                <div class="endpoint"><code>POST /login</code></div>
+                                <div class="endpoint"><code>POST /register</code></div>
+                                <div class="endpoint"><code>POST /api/books/add</code></div>
+                            <% } else if (vuln.key === 'xssReflected') { %>
+                                <div class="endpoint"><code>/books/search?query=</code></div>
+                                <div class="endpoint"><code>/book-reviews/{id}</code></div>
+                            <% } else if (vuln.key === 'xssStored') { %>
+                                <div class="endpoint"><code>POST /book/{id}/review</code></div>
+                                <div class="endpoint"><code>/book/{id}</code></div>
+                            <% } else if (vuln.key === 'idor') { %>
+                                <div class="endpoint"><code>/user/profile/{id}</code></div>
+                                <div class="endpoint"><code>/order/{id}</code></div>
+                            <% } else if (vuln.key === 'pathTraversal') { %>
+                                <div class="endpoint"><code>/file?path=</code></div>
+                                <div class="endpoint"><code>/include?page=</code></div>
+                                <div class="endpoint"><code>/admin/logs?file=</code></div>
+                            <% } else if (vuln.key === 'ssrf') { %>
+                                <div class="endpoint"><code>/fetch?url=</code></div>
+                                <div class="endpoint"><code>POST /api/proxy</code></div>
+                            <% } else if (vuln.key === 'lfi') { %>
+                                <div class="endpoint"><code>/include?page=</code></div>
+                                <div class="endpoint"><code>/file?path=</code></div>
+                            <% } else if (vuln.key === 'rfi') { %>
+                                <div class="endpoint"><code>/remote-include?url=</code></div>
+                            <% } else if (vuln.key === 'rateLimitBypass') { %>
+                                <div class="endpoint"><code>GET /api/rate-test</code></div>
+                            <% } else if (vuln.key === 'cmdLinux' || vuln.key === 'cmdWindows') { %>
+                                <div class="endpoint"><code>POST /admin/backup/run</code></div>
+                                <div class="endpoint"><code>/admin/database/query?query=</code></div>
+                            <% } else if (vuln.key === 'roleBypass') { %>
+                                <div class="endpoint"><code>/api/validate-token?token=</code></div>
+                                <div class="endpoint"><code>Cookie/Session manipulation</code></div>
+                            <% } else if (vuln.key === 'xssDom') { %>
+                                <div class="endpoint"><code>/redirect?url=</code></div>
+                            <% } else if (vuln.key === 'cloudAcl') { %>
+                                <div class="endpoint"><code>GET /api/admin/sensitive-data</code></div>
+                                <div class="endpoint"><code>Authorization header bypass</code></div>
+                            <% } else if (vuln.key === 'referrerInjection') { %>
+                                <div class="endpoint"><code>GET /redirect?referer=&url=</code></div>
+                            <% } else if (vuln.key === 'hostHeader') { %>
+                                <div class="endpoint"><code>Host header manipulation</code></div>
+                                <div class="endpoint"><code>/vhost</code></div>
+                            <% } else if (vuln.key === 'excessivePrivs') { %>
+                                <div class="endpoint"><code>/admin/settings</code></div>
+                                <div class="endpoint"><code>/config</code></div>
+                                <div class="endpoint"><code>/env</code></div>
+                            <% } else if (vuln.key === 'missingAuthz') { %>
+                                <div class="endpoint"><code>/admin/export/users</code></div>
+                                <div class="endpoint"><code>/admin/backup</code></div>
+                            <% } else if (vuln.key === 'noSqlMongo') { %>
+                                <div class="endpoint"><code>POST /api/mongo/login</code></div>
+                                <div class="endpoint"><code>GET /api/mongo/users?username=</code></div>
+                            <% } %>
+                        </div>
+                        <div class="terminal-hint">
+                            <span>$</span> Use Burp Suite, curl, or SQLMap to test these endpoints. Find the weakness. Exploit it.
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-title">
+                <span>Progress</span>
+                <span>0 / <%= vulnerabilities.length %> Completed</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

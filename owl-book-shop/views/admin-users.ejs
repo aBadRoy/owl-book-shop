@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | OWL-SEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --neon-green: #00ff41; --neon-cyan: #00d4ff; --neon-red: #ff0040; --neon-yellow: #ffd700; }
+        body { background: var(--bg-dark); color: #e0e0e0; font-family: 'JetBrains Mono', monospace; min-height: 100vh; }
+        .scanline { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(transparent 50%, rgba(0, 255, 65, 0.02) 50%); background-size: 100% 4px; pointer-events: none; z-index: 1000; }
+        .navbar { background: rgba(255, 0, 64, 0.2); border-bottom: 1px solid var(--neon-red); padding: 1rem 2rem; display: flex; justify-content: space-between; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 900; color: var(--neon-red); text-decoration: none; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        h1 { font-family: 'Orbitron', sans-serif; color: var(--neon-red); margin-bottom: 2rem; }
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        .admin-card { background: var(--bg-card); border: 1px solid rgba(255, 0, 64, 0.3); border-radius: 4px; padding: 1.5rem; text-decoration: none; color: #fff; transition: all 0.3s; }
+        .admin-card:hover { border-color: var(--neon-red); transform: translateY(-3px); box-shadow: 0 0 20px rgba(255, 0, 64, 0.2); }
+        .admin-card h3 { color: var(--neon-red); margin-bottom: 0.5rem; }
+        .admin-card p { color: #666; font-size: 0.85rem; }
+        .danger { border-color: rgba(255, 0, 64, 0.5); }
+        .warning { border-color: rgba(255, 215, 0, 0.5); }
+        .warning h3 { color: var(--neon-yellow); }
+        table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 4px; overflow: hidden; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        th { background: rgba(255, 0, 64, 0.1); color: var(--neon-red); font-size: 0.8rem; text-transform: uppercase; }
+        td { color: #888; }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+        .role-badge { padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.7rem; }
+        .role-badge.admin { background: rgba(255, 0, 64, 0.2); color: var(--neon-red); }
+        .role-badge.user { background: rgba(0, 212, 255, 0.2); color: var(--neon-cyan); }
+        .back { color: #666; text-decoration: none; display: inline-block; margin-bottom: 1rem; }
+        .back:hover { color: var(--neon-green); }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    <nav class="navbar">
+        <a href="/" class="logo">⚠️ ADMIN PANEL</a>
+        <a href="/dashboard" class="back" style="color: #fff; text-decoration: none;">← Dashboard</a>
+    </nav>
+    <div class="container">
+        <h1>// System Administration</h1>
+        
+        <div class="admin-grid">
+            <a href="/admin/users" class="admin-card">
+                <h3>👥 Users</h3>
+                <p>Manage user accounts</p>
+            </a>
+            <a href="/admin/orders" class="admin-card">
+                <h3>📦 Orders</h3>
+                <p>View all orders</p>
+            </a>
+            <a href="/admin/settings" class="admin-card warning">
+                <h3>⚙️ Settings</h3>
+                <p>Site configuration</p>
+            </a>
+            <a href="/admin/backup" class="admin-card danger">
+                <h3>💾 Backup</h3>
+                <p>System backup tools</p>
+            </a>
+            <a href="/config" class="admin-card warning">
+                <h3>📄 Config</h3>
+                <p>View configuration</p>
+            </a>
+            <a href="/env" class="admin-card warning">
+                <h3>🔧 Env</h3>
+                <p>Environment variables</p>
+            </a>
+        </div>
+
+        <h2 style="color: #fff; margin: 2rem 0 1rem; font-size: 1.2rem;">// Recent Users</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% users.forEach(user => { %>
+                    <tr>
+                        <td><%= user.id %></td>
+                        <td><%= user.username %></td>
+                        <td><%= user.email %></td>
+                        <td><span class="role-badge <%= user.role %>"><%= user.role %></span></td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

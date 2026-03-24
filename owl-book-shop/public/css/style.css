@@ -1,0 +1,63 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+}
+
+.card {
+    background: rgba(22, 27, 34, 0.8);
+    border: 1px solid #30363d;
+    border-radius: 6px;
+}
+
+.navbar {
+    background: rgba(22, 27, 34, 0.9) !important;
+    border-bottom: 1px solid #30363d;
+}
+
+.btn-primary {
+    background-color: #238636;
+    border-color: #238636;
+}
+
+.btn-primary:hover {
+    background-color: #2ea043;
+    border-color: #2ea043;
+}
+
+.badge {
+    font-weight: 500;
+}
+
+pre {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+}
+
+code {
+    color: #79c0ff;
+    background: rgba(121, 192, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.form-control {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+}
+
+.form-control:focus {
+    background: #0d1117;
+    border-color: #58a6ff;
+    color: #c9d1d9;
+}
+
+.table-dark {
+    --bs-table-bg: #161b22;
+}
+
+.progress {
+    background: #30363d;
+}
