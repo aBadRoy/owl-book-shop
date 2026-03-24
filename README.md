@@ -1,177 +1,74 @@
+# owl-book-shop
+
 ```
-  /$$$$$$  /$$$$$$$  /$$$$$$$        /$$$$$$  /$$      /$$ /$$$$$$$   /$$$$$$ 
- /$$__  $$| $$__  $$| $$__  $$      /$$__  $$| $$  /$ | $$| $$__  $$ /$$__  $$
-| $$  \__/| $$  \ $$| $$  \ $$     | $$  \__/| $$ /$$$| $$| $$  \ $$| $$  \__/
-|  $$$$$$ | $$$$$$$ | $$  | $$     |  $$$$$$ | $$/$$ $$ $$| $$  | $$|  $$$$$$ 
- \____  $$| $$__  $$| $$  | $$      \____  $$| $$$$_  $$$$| $$  | $$ \____  $$
- /$$  \ $$| $$  \ $$| $$  | $$      /$$  \ $$| $$$/ \  $$$| $$  | $$ /$$  \ $$
-|  $$$$$$/| $$$$$$$/| $$$$$$$/      |  $$$$$$/| $$/   \  $$| $$$$$$$/|  $$$$$$/
- \______/ |_______/ |_______/        \______/ |__/     \__/|_______/  \______/ 
-                                                                               
- /$$$$$$$  /$$    /$$/$$$$$$ /$$   /$$/$$$$$$$/$$$$$$ 
-| $$__  $$| $$   | $$|_  $$_/| $$$ | $$| $$__  $$_  $$
-| $$  \ $$| $$   | $$  | $$  | $$$$| $$| $$  \ $$| $$
-| $$$$$$$/| $$   | $$  | $$  | $$ $$ $$| $$$$$$$  | $$
-| $$__  $$| $$   | $$  | $$  | $$  $$$$| $$__  $$  | $$
-| $$  \ $$| $$   | $$  | $$  | $$\  $$$| $$  \ $$  | $$
-| $$$$$$$/|  $$$$$$/ /$$$$$$ | $$ \  $$| $$$$$$$/ /$$$$$$
-|_______/  \______/  |______/  |__/  \__/|_______/  |______/ 
+  / _ \_ __ ___  ___ _ __  ___  ___ 
+ | | | | '_ ` _ \/ __| '_ \/ __|/ _ \
+ | |_| | | | | | | (__| | | \__ \  __/
+  \___/|_| |_| |_|\___|_| |_|___/\___|
 ```
 
-# OWL-BOOK-SHOP
-### A Vulnerable Web Application for Security Research
+A vulnerable web app for security research & training.
 
 ---
 
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-## ⚠️ WARNING - READ BEFORE PROCEEDING
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## Setup
 
-This application contains **intentional security vulnerabilities**.
-For educational purposes only. Do not deploy to production.
-Use responsibly.
-
----
-
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-## ▶ GETTING STARTED
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-
-```
-# Check Node.js
-node --version
-npm --version
-
-# Install dependencies
+```bash
 npm install
-
-# Start the server
 npm start
 ```
 
-Server runs at: `http://localhost:3000`
+Access: `http://localhost:3000`
 
 ---
 
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-## ▶ DEFAULT CREDENTIALS
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## Login
 
 ```
-┌─────────────────────────────────────────┐
-│  ADMIN ACCOUNT                         │
-│  ─────────────                         │
-│  Email:    admin@owlbookshop.com        │
-│  Password: admin123                    │
-└─────────────────────────────────────────┘
+Email:    admin@owlbookshop.com
+Password: admin123
 ```
 
 ---
 
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-## ▶ PROJECT STRUCTURE
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## What's Inside
 
-```
-owl-book-shop/
-│
-├── server.js              # Main entry point
-├── database.js           # Database initialization
-├── package.json          # Dependencies
-│
-├── middleware/
-│   └── auth.js           # JWT authentication
-│
-├── routes/
-│   ├── api.js            # API endpoints
-│   └── views.js          # View routing
-│
-├── public/
-│   ├── css/styles.css    # Styles
-│   ├── js/
-│   │   ├── api.js        # API client
-│   │   └── app.js        # Utilities
-│   │
-│   ├── index.html        # Home
-│   ├── login.html        # Login
-│   ├── register.html     # Registration
-│   ├── books.html        # Catalog
-│   ├── book-detail.html  # Product page
-│   ├── cart.html         # Shopping cart
-│   ├── checkout.html     # Checkout
-│   ├── orders.html       # Order history
-│   ├── profile.html      # User profile
-│   ├── scoreboard.html   # CTF scoreboard
-│   └── admin.html        # Admin panel
-│
-├── SPEC.md               # Technical specification
-└── README.md             # This file
-```
-
----
-
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-## ▶ WHAT'S INSIDE
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-
-This is a deliberately vulnerable Node.js web application featuring:
-
-- SQL Injection vulnerabilities
-- Cross-Site Scripting (XSS)
-- Insecure Direct Object References (IDOR)
-- Broken Authentication
+- SQL Injection
+- XSS (Stored & Reflected)
+- IDOR
 - Command Injection
-- Security Misconfigurations
-- And more...
+- Broken Auth
+- Security Misconfig
 
-Includes 13+ CTF-style challenges. Find them all.
-
----
-
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-## ▶ TECH STACK
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-
-```
-┌────────────────────────────────────────────────┐
-│  Backend     │  Node.js + Express              │
-│  Database    │  SQLite3                        │
-│  Auth        │  JWT                            │
-│  Frontend    │  HTML5 + Bootstrap 5            │
-└────────────────────────────────────────────────┘
-```
+13 challenges to find & exploit.
 
 ---
 
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-## ▶ TROUBLESHOOTING
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## Stack
+
+| Component | Tech |
+|-----------|------|
+| Backend | Node.js + Express |
+| Database | SQLite |
+| Auth | JWT |
+| Frontend | HTML + Bootstrap |
+
+---
+
+## Run
 
 ```
-Port in use (3000):
-  Windows:  netstat -ano | findstr :3000
-  Linux:    lsof -ti:3000 | xargs kill -9
+# port in use?
+netstat -ano | findstr :3000
 
-Database reset:
-  rm owlbookshop.db && npm start
+# reset db
+del owlbookshop.db && npm start
 ```
 
 ---
 
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-## ▶ LEARN MORE
-## ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+## Credit
 
-- OWASP Top 10: https://owasp.org/www-project-top-ten/
-- PortSwigger Academy: https://portswigger.net/web-security
+Created by BadRoy
 
----
-
-```
-╔═══════════════════════════════════════════════════════════╗
-║  Created by: BadRoy                                     ║
-║  Project: owl-book-shop                                  ║
-║  Purpose: Security Training & Research                  ║
-║  License: MIT                                           ║
-╚═══════════════════════════════════════════════════════════╝
 ```
