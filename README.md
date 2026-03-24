@@ -1,223 +1,208 @@
-# 🦉 OWASP Owl Book Shop
-
-A deliberately vulnerable web application for security training, inspired by OWASP Juice Shop.
-
-## ⚠️ Warning
-
-This application contains **deliberate security vulnerabilities** for educational purposes. **NEVER** deploy this to production or expose it to the internet.
+```
+██████╗ ██╗  ██╗ ██████╗ ███████╗██████╗ ███████╗██╗   ██╗
+██╔══██╗██║  ██║██╔═══██╗██╔════╝██╔══██╗██╔════╝██║   ██║
+██████╔╝███████║██║   ██║███████╗██████╔╝█████╗  ██║   ██║
+██╔═══╝ ██╔══██║██║   ██║╚════██║██╔═══╝ ██╔══╝  ╚██╗ ██╔╝
+██║     ██║  ██║╚██████╔╝███████║██║     ███████╗ ╚████╔╝ 
+╚═╝     ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝     ╚══════╝  ╚═══╝  
+                                                       
+██╗      ██████╗  ██████╗ ██████╗ ███████╗██████╗ ███████╗██╗   ██╗
+██║     ██╔═══██╗██╔═══██╗██╔══██╗██╔════╝██╔══██╗██╔════╝██║   ██║
+██║     ██║   ██║██║   ██║██████╔╝█████╗  ██████╔╝█████╗  ██║   ██║
+██║     ██║   ██║██║   ██║██╔══██╗██╔══╝  ██╔══██╗██╔══╝  ╚██╗ ██╔╝
+███████╗╚██████╔╝╚██████╔╝██║  ██║███████╗██║  ██║███████╗ ╚████╔╝ 
+╚══════╝ ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚══════╝  ╚═══╝  
+```
+# [+] OWASP OWL BOOK SHOP
+### _A Deliberately Vulnerable Web Application for Security Research_
 
 ---
 
-## 📖 How to Run (Step by Step)
+## ⚠️ DISCLAIMER
 
-### Prerequisites
-- **Node.js** installed (version 14 or higher)
-- **npm** (comes with Node.js)
-
-### Step 1: Check if Node.js is installed
-Open your terminal/command prompt and run:
-```bash
-node --version
-npm --version
 ```
-If you see version numbers, you're good to go. If not, [download and install Node.js](https://nodejs.org/).
-
-### Step 2: Download/Clone the Repository
-```bash
-# If using Git
-git clone <repository-url>
-cd owl-book-shop
-
-# Or download and extract the ZIP file, then:
-cd owl-book-shop
+╔══════════════════════════════════════════════════════════════════════╗
+║  ⚠️  WARNING: THIS APPLICATION CONTAINS INTENTIONAL VULNERABILITIES  ║
+║  FOR EDUCATIONAL PURPOSES ONLY. DO NOT DEPLOY TO PRODUCTION.         ║
+║  THE AUTHOR ASSUMES NO LIABILITY FOR ANY MISUSE.                     ║
+╚══════════════════════════════════════════════════════════════════════╝
 ```
-
-### Step 3: Install Dependencies
-```bash
-npm install
-```
-This will install all required packages (Express, SQLite, JWT, etc.). It may take 1-2 minutes.
-
-### Step 4: Start the Server
-```bash
-npm start
-```
-
-You should see this output:
-```
-╔═══════════════════════════════════════════════════════════╗
-║   🦉  OWASP Owl Book Shop - Vulnerable Application  🦉    ║
-║   Server running on: http://localhost:3000               ║
-║   ⚠️  FOR EDUCATIONAL PURPOSES ONLY  ⚠️                  ║
-╚═══════════════════════════════════════════════════════════╝
-```
-
-### Step 5: Open in Browser
-Open your web browser and go to:
-```
-http://localhost:3000
-```
-
-### Step 6: Login as Admin
-Navigate to the login page and use these credentials:
-
-| Role | Email | Password |
-|------|-------|----------|
-| **Admin** | admin@owlbookshop.com | admin123 |
-
-Or register a new user account and explore!
 
 ---
 
-## 🎯 Quick Test - Try SQL Injection
+## [>>] QUICK START
 
-After starting the server, go to `/login` and try:
+```bash
+# Check environment
+$ node --version && npm --version
 
-**Email:** `admin@owlbookshop.com'--`
-**Password:** `anything`
+# Install dependencies
+$ npm install
 
-This bypasses authentication by exploiting the SQL injection vulnerability!
+# Launch the application
+$ npm start
+```
+
+**Access Point:** `http://localhost:3000`
 
 ---
 
-## 🛑 How to Stop the Server
+## [>>] DEFAULT CREDENTIALS
 
-Press `Ctrl + C` in the terminal where the server is running.
+| Account | Email | Password |
+|---------|-------|----------|
+| ADMIN | `admin@owlbookshop.com` | `admin123` |
 
 ---
 
-## 📁 Project Structure
+## [>>] EXPLOIT DEMO - SQL INJECTION
+
+Navigate to `/login` and execute:
+
+```
+Email:    admin@owlbookshop.com'--
+Password: anything
+```
+
+This payload exploits SQL injection to bypass authentication.
+
+---
+
+## [>>] PROJECT STRUCTURE
 
 ```
 owl-book-shop/
-├── server.js           # Main server file
-├── database.js         # Database setup & seed data
-├── package.json        # Dependencies
+│
+├── server.js              # Main application entry point
+├── database.js           # SQLite database initialization & seeding
+├── package.json          # Project dependencies
+│
 ├── middleware/
-│   └── auth.js         # Authentication middleware
+│   └── auth.js           # JWT authentication (WEAK SECRET!)
+│
 ├── routes/
-│   ├── api.js          # API routes (vulnerable!)
-│   └── views.js        # View routes
+│   ├── api.js            # API endpoints [VULNERABLE]
+│   └── views.js          # View routing
+│
 ├── public/
 │   ├── css/
-│   │   └── styles.css  # Styling
+│   │   └── styles.css    # Styling
 │   ├── js/
-│   │   ├── api.js      # API client
-│   │   └── app.js      # App utilities
-│   ├── index.html      # Home page
-│   ├── books.html      # Books catalog
-│   ├── book-detail.html# Book details
-│   ├── cart.html       # Shopping cart
-│   ├── checkout.html   # Checkout
-│   ├── login.html      # Login page
-│   ├── register.html   # Register page
-│   ├── orders.html     # Order history
-│   ├── profile.html    # User profile
-│   ├── scoreboard.html # Challenge scoreboard
-│   └── admin.html      # Admin panel
-├── SPEC.md             # Full specification
-└── README.md           # This file
+│   │   ├── api.js        # Frontend API client
+│   │   └── app.js        # Utility functions
+│   │
+│   ├── index.html        # Landing page
+│   ├── books.html        # Book catalog [SQLi in search]
+│   ├── book-detail.html  # Book details [XSS in reviews]
+│   ├── cart.html         # Shopping cart
+│   ├── checkout.html     # Checkout
+│   ├── login.html        # Login [SQLi]
+│   ├── register.html     # Registration [Privilege Escalation]
+│   ├── orders.html       # Order history [IDOR]
+│   ├── profile.html      # User profile [IDOR]
+│   ├── scoreboard.html   # CTF scoreboard
+│   └── admin.html        # Admin panel [Command Injection]
+│
+├── SPEC.md               # Technical specification
+└── README.md             # This file
 ```
 
 ---
 
-## 🎯 Vulnerabilities Included
+## [>>] VULNERABILITIES INDEX
 
-### A1 - Broken Access Control
-- IDOR on profile editing
-- IDOR on order viewing
-- Hidden admin panel accessible to all
+### [A1] BROKEN ACCESS CONTROL
+- [x] IDOR on profile editing (`/api/profile`)
+- [x] IDOR on order viewing (`/api/orders/:id`)
+- [x] Unprotected admin panel (`/admin.html`)
 
-### A2 - Cryptographic Failures
-- Weak password hashing (MD5)
-- Predictable session tokens
+### [A2] CRYPTOGRAPHIC FAILURES
+- [x] Weak password hashing (MD5)
+- [x] Predictable JWT secret: `my-secret-key`
 
-### A3 - Injection
-- SQL Injection in search
-- SQL Injection in login
-- Stored XSS in reviews
-- Command Injection in admin panel
+### [A3] INJECTION
+- [x] SQL Injection - Login (`/api/login`)
+- [x] SQL Injection - Search (`/api/books/search`)
+- [x] Stored XSS - Reviews (`/api/reviews`)
+- [x] Command Injection - Admin (`/api/admin/execute`)
 
-### A5 - Security Misconfiguration
-- Debug mode enabled
-- Default credentials
-- Information disclosure
+### [A5] SECURITY MISCONFIGURATION
+- [x] Debug mode enabled
+- [x] Default credentials
+- [x] Information disclosure (`/robots.txt`, `/backup.sql`)
 
-### A7 - Authentication Failures
-- Weak password policy
-- No rate limiting
-- Session fixation
+### [A7] IDENTIFICATION & AUTHENTICATION FAILURES
+- [x] Weak password policy
+- [x] No rate limiting
+- [x] Session fixation
 
-### A10 - Server-Side Request Forgery
-- Vulnerable image URL field
-
----
-
-## 🎮 CTF Challenges
-
-1. **Score Manipulation** - Change your score via API
-2. **Admin Registration** - Register as admin
-3. **SQL Injection (Search)** - Exploit search vulnerability
-4. **SQL Injection (Login)** - Bypass authentication
-5. **Stored XSS** - Execute JS via review
-6. **Reflected XSS** - Execute JS via search
-7. **IDOR Profile** - Edit another user's profile
-8. **IDOR Orders** - View another user's orders
-9. **Weak JWT** - Crack the secret key
-10. **SSRF** - Access internal services
-11. **Command Injection** - Execute system commands
-12. **Hidden Admin Panel** - Find /admin
-13. **Scoreboard Access** - View the scoreboard
+### [A10] SERVER-SIDE REQUEST FORGERY
+- [x] SSRF via book image URL (`/api/admin/books`)
 
 ---
 
-## 🛠️ Tools & Technologies
+## [>>] CTF CHALLENGES
 
-- **Backend**: Node.js + Express
-- **Database**: SQLite
-- **Auth**: JWT (with weak secret: `my-secret-key`)
-- **Frontend**: HTML5 + Bootstrap 5
-
----
-
-## ❓ Troubleshooting
-
-### Error: `EADDRINUSE port 3000`
-Another application is using port 3000. Either:
-- Stop the other application, or
-- Change the port in `server.js` line 10: `const PORT = process.env.PORT || 3000;`
-
-### Error: `npm install` fails
-- Make sure Node.js is properly installed
-- Try running: `npm cache clean --force`
-- Then run `npm install` again
-
-### Database issues
-The database file `owlbookshop.db` is created automatically on first run. To reset:
-1. Stop the server
-2. Delete `owlbookshop.db`
-3. Run `npm start` again
+| # | Challenge | Description |
+|---|-----------|-------------|
+| 01 | Score Manipulation | Modify score via API |
+| 02 | Admin Registration | Register with admin role |
+| 03 | SQLi (Search) | Exploit search SQL injection |
+| 04 | SQLi (Login) | Bypass authentication |
+| 05 | Stored XSS | Execute JS via review |
+| 06 | Reflected XSS | Execute JS via search param |
+| 07 | IDOR (Profile) | Modify other user's profile |
+| 08 | IDOR (Orders) | View other user's orders |
+| 09 | Weak JWT | Crack the secret key |
+| 10 | SSRF | Access internal endpoints |
+| 11 | Command Injection | RCE via admin terminal |
+| 12 | Hidden Admin | Discover /admin.html |
+| 13 | Scoreboard | Access the scoreboard |
 
 ---
 
-## 📚 Learning Resources
+## [>>] TECH STACK
+
+```
+[+] Backend:    Node.js + Express
+[+] Database:   SQLite3
+[+] Auth:       JWT (weak secret: 'my-secret-key')
+[+] Frontend:   HTML5 + Bootstrap 5
+```
+
+---
+
+## [>>] TROUBLESHOOTING
+
+**Port 3000 in use:**
+```bash
+# Kill process on port 3000 (Linux/Mac)
+$ lsof -ti:3000 | xargs kill -9
+
+# Windows
+$ netstat -ano | findstr :3000
+$ taskkill /PID <PID> /F
+```
+
+**Reset Database:**
+```bash
+$ rm owlbookshop.db && npm start
+```
+
+---
+
+## [>>] LEARNING RESOURCES
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
-- [Web Security Academy](https://portswigger.net/web-security)
+- [PortSwigger Web Security Academy](https://portswigger.net/web-security)
 - [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/)
 
 ---
 
-## 🎓 Educational Use
+```
+[+] Author:    Security Researcher
+[+] Purpose:   Security Training & CTF
+[+] License:   MIT
 
-This application is designed for:
-- Security training workshops
-- CTF competitions
-- Learning web application security
-- Testing security tools
-
----
-
-## 📝 License
-
-MIT License - Use responsibly!
+Type 'exit' to quit...
+```

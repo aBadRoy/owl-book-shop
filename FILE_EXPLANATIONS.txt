@@ -1,547 +1,476 @@
-================================================================================
-                    🦉 OWL BOOK SHOP - FILE EXPLANATIONS
-================================================================================
-
-This file explains every file in the Owl Book Shop project in simple language.
-
-================================================================================
-FILE: package.json
-================================================================================
-WHAT: This is the project's configuration file - like a recipe for your project.
-WHAT IT DOES:
-  - Lists all the libraries/dependencies the project needs
-  - Contains project name, version, and description
-  - Has scripts to start, stop, or run the project
-  - When you run "npm install", it reads this file to know what to download
-
-SIMPLE MEANING: It's like a shopping list + instruction manual for your project.
+```
+╔══════════════════════════════════════════════════════════════════════╗
+║   ██████╗ ███████╗████████╗██████╗  ██████╗ ██████╗  ██████╗ ███████╗   ║
+║   ██╔══██╗██╔════╝╚══██╔══╝██╔══██╗██╔═══██╗██╔══██╗██╔═══██╗██╔════╝   ║
+║   ██████╔╝█████╗     ██║   ██████╔╝██║   ██║██████╔╝██║   ██║███████╗   ║
+║   ██╔══██╗██╔══╝     ██║   ██╔══██╗██║   ██║██╔══██╗██║   ██║╚════██║   ║
+║   ██║  ██║███████╗   ██║   ██║  ██║╚██████╔╝██║  ██║╚██████╔╝███████║   ║
+║   ╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚══════╝   ║
+║                                                                      ║
+║              OWL BOOK SHOP - FILE EXPLANATIONS                       ║
+║              [INTERNAL DOCUMENTATION - CONFIDENTIAL]                 ║
+╚══════════════════════════════════════════════════════════════════════╝
+```
 
 ================================================================================
-FILE: server.js
+                              CORE FILES
 ================================================================================
-WHAT: The main entry point - this is where the app starts.
-WHAT IT DOES:
-  - Creates the web server using Express
-  - Sets up all the routes (URL paths)
-  - Connects to the database
-  - Handles errors
+
+[FILE] package.json
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Configuration
+PURPOSE:    Project metadata & dependency management
+DETAILS:
+  - Lists all required npm packages
+  - Defines scripts (start, stop)
+  - Project name: owl-book-shop
+  - Run 'npm install' to download dependencies
+
+[ANALOGY]: Shopping list + recipe book
+
+
+[FILE] server.js
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Entry Point
+PURPOSE:    Main server orchestration
+DETAILS:
+  - Initializes Express.js server
+  - Configures middleware
+  - Routes all requests
   - Starts listening on port 3000
+  - Connects to SQLite database
 
-HOW IT WORKS:
-  1. Loads all required libraries (express, cors, cookies, etc.)
-  2. Creates the app (like opening a new store)
-  3. Sets up security features (helmet, cors)
-  4. Connects to database
-  5. Tells the app which files handle which URLs
-  6. Starts the server on port 3000
+[ANALOGY]: The CEO coordinating all departments
 
-SIMPLE MEANING: It's the manager that coordinates everything in your app.
 
-================================================================================
-FILE: database.js
-================================================================================
-WHAT: Handles all database operations - creating tables and storing data.
-WHAT IT DOES:
-  - Creates the SQLite database file
-  - Creates tables (users, books, orders, reviews, cart, challenges)
-  - Seeds initial data (sample books, admin user, challenges)
-  - Provides database connection
+[FILE] database.js
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Data Layer
+PURPOSE:    Database operations & seeding
+DETAILS:
+  - Creates SQLite file: owlbookshop.db
+  - Tables: users, books, orders, order_items, reviews, cart, challenges
+  - Seeds sample data on first run
+  - Creates admin user: admin@owlbookshop.com / admin123
 
-HOW IT WORKS:
-  1. Creates a database file called "owlbookshop.db"
-  2. Creates these tables:
-     - users: stores user accounts
-     - books: stores book information
-     - orders: stores customer orders
-     - order_items: stores items in each order
-     - reviews: stores book reviews
-     - cart: stores shopping cart items
-     - challenges: stores CTF challenges
-  3. Adds sample data if database is empty
-  4. Creates admin user (admin@owlbookshop.com / admin123)
+[ANALOGY]: Warehouse manager
 
-SIMPLE MEANING: It's the warehouse manager that stores all your data.
 
-================================================================================
-FILE: .gitignore
-================================================================================
-WHAT: Tells Git which files/folders to IGNORE (not upload to GitHub).
-WHAT IT DOES:
-  - node_modules/: Don't upload installed packages (they're huge)
-  - owlbookshop.db: Don't upload the database file
-  - *.db: Ignore any database files
-  - .env: Ignore environment variables (may contain secrets)
+[FILE] .gitignore
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Configuration
+PURPOSE:    Exclude files from version control
+ENTRIES:
+  - node_modules/  (dependencies - too large)
+  - owlbookshop.db (generated locally)
+  - .env           (may contain secrets)
 
-SIMPLE MEANING: It's a "do not upload" list.
+[ANALOGY]: "Do Not Distribute" list
+
+
+[FILE] SPEC.md
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Documentation
+PURPOSE:    Technical specification
+DETAILS:
+  - Project vision
+  - Feature list
+  - Database schema
+  - API endpoints
+  - Challenge system
+
+[ANALOGY]: Blueprint for architects
 
 ================================================================================
-FILE: README.md
-================================================================================
-WHAT: The main documentation file - explains the project.
-WHAT IT DOES:
-  - Tells people what the project is
-  - Explains how to run it
-  - Lists all vulnerabilities
-  - Contains troubleshooting tips
-
-SIMPLE MEANING: It's the instruction manual for users.
-
-================================================================================
-FILE: SPEC.md
-================================================================================
-WHAT: Detailed technical specification document.
-WHAT IT DOES:
-  - Explains the concept and vision
-  - Lists all features in detail
-  - Documents the database schema
-  - Lists all API endpoints
-  - Describes the challenge system
-
-SIMPLE MEANING: It's the blueprint for developers.
-
-================================================================================
-                    FOLDER: middleware/
+                           MIDDLEWARE LAYER
 ================================================================================
 
-================================================================================
-FILE: middleware/auth.js
-================================================================================
-WHAT: Handles authentication - checks if users are logged in.
-WHAT IT DOES:
-  - Creates JWT tokens for logged-in users
+[FOLDER] middleware/
+─────────────────────────────────────────────────────────────────────────────
+
+[FILE] middleware/auth.js
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Security Middleware
+PURPOSE:    JWT token management
+DETAILS:
+  - Signs JWT tokens on login
   - Verifies tokens on protected routes
-  - Checks if user is admin
-  - Protects routes that need login
+  - Checks admin privileges
+  - WEAK SECRET: "my-secret-key" [VULNERABLE]
 
-HOW IT WORKS:
-  1. When user logs in, creates a token with their info
-  2. Token contains: user ID, email, name, role (user/admin)
-  3. Token secret is "my-secret-key" (VULNERABLE - easy to guess!)
-  4. On protected routes, verifies the token
-  5. If token is valid, allows access; otherwise, denies
+[SECURITY NOTE]: This weak secret allows attackers to forge tokens!
 
-SIMPLE MEANING: It's the security guard that checks your ID at the door.
+[ANALOGY]: Security guard checking IDs
 
 ================================================================================
-                    FOLDER: routes/
+                            ROUTING LAYER
 ================================================================================
 
-================================================================================
-FILE: routes/api.js
-================================================================================
-WHAT: All the API endpoints - the brain of the application.
-WHAT IT DOES:
-  - Handles all HTTP requests (GET, POST, PUT, DELETE)
-  - Contains ALL the vulnerabilities (SQL injection, XSS, IDOR, etc.)
-  - Manages books, users, orders, cart, reviews, challenges
+[FOLDER] routes/
+─────────────────────────────────────────────────────────────────────────────
 
-ENDPOINTS EXPLAINED:
+[FILE] routes/api.js
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       API Controller
+PURPOSE:    All backend logic & vulnerabilities
+DETAILS:
+  Handles all HTTP methods (GET, POST, PUT, DELETE)
 
-PUBLIC ROUTES (No login required):
-  GET  /api/books              - Get all books
-  GET  /api/books/:id          - Get single book details
-  GET  /api/books/search        - Search books (VULNERABLE: SQL injection!)
-  GET  /api/categories         - Get all categories
-  POST /api/register           - Create new account
-  POST /api/login              - Login (VULNERABLE: SQL injection!)
-  GET  /api/track/:id          - Track order by ID (VULNERABLE: IDOR!)
-  GET  /robots.txt             - Robots file (hints at hidden files)
-  GET  /backup.sql             - Backup file (hidden!)
-  GET  /~admin                 - Hidden admin redirect
-  GET  /dataerasure             - Data deletion page
-  POST /api/Feed%26zost.xml    - XXE vulnerable endpoint
+PUBLIC ENDPOINTS:
+  GET  /api/books              → List books
+  GET  /api/books/:id           → Book details
+  GET  /api/books/search        → Search [SQL INJECTION!]
+  GET  /api/categories          → Categories list
+  POST /api/register            → Create account
+  POST /api/login               → Authenticate [SQL INJECTION!]
+  GET  /api/track/:id           → Track order [IDOR!]
+  GET  /robots.txt              → Hints at hidden files
+  GET  /backup.sql              → Database backup [EXPOSED!]
+  GET  /~admin                  → Redirect to admin
 
-USER ROUTES (Login required):
-  GET  /api/profile            - Get user profile
-  PUT  /api/profile            - Update profile (VULNERABLE: IDOR!)
-  GET  /api/cart               - Get shopping cart
-  POST /api/cart               - Add item to cart
-  DELETE /api/cart/:id         - Remove from cart
-  POST /api/checkout           - Place order
-  GET  /api/orders             - Get user's orders
-  GET  /api/orders/:id         - Get order details (VULNERABLE: IDOR!)
-  POST /api/reviews            - Add book review (VULNERABLE: XSS!)
-  GET  /api/user/:id           - Get user info (VULNERABLE: IDOR!)
-  PUT  /api/score              - Update score (VULNERABLE!)
-  GET  /api/scoreboard         - View scores
+USER ENDPOINTS (Authentication Required):
+  GET  /api/profile             → Get profile
+  PUT  /api/profile             → Update [IDOR!]
+  GET  /api/cart                → View cart
+  POST /api/cart                → Add item
+  DELETE /api/cart/:id          → Remove item
+  POST /api/checkout            → Place order
+  GET  /api/orders              → Order history
+  GET  /api/orders/:id          → Order details [IDOR!]
+  POST /api/reviews              → Submit review [XSS!]
+  GET  /api/user/:id            → Get user [IDOR!]
+  PUT  /api/score               → Update score
+  GET  /api/scoreboard          → Leaderboard
 
-ADMIN ROUTES (Admin login required):
-  GET  /api/admin/users        - View all users
-  GET  /api/admin/books        - View all books
-  POST /api/admin/books        - Add new book
-  PUT  /api/admin/books/:id    - Edit book
-  DELETE /api/admin/books/:id  - Delete book
-  GET  /api/admin/orders       - View all orders
-  PUT  /api/admin/orders/:id   - Update order status
-  POST /api/admin/execute      - Execute commands (VULNERABLE: Command injection!)
-  GET  /api/admin/continue     - Redirect to admin panel
+ADMIN ENDPOINTS (Admin Only):
+  GET  /api/admin/users         → All users
+  GET  /api/admin/books         → All books
+  POST /api/admin/books         → Add book
+  PUT  /api/admin/books/:id    → Edit book
+  DELETE /api/admin/books/:id   → Delete book
+  GET  /api/admin/orders        → All orders
+  PUT  /api/admin/orders/:id    → Update order
+  POST /api/admin/execute        → Execute [COMMAND INJECTION!]
+  GET  /api/admin/continue      → Admin redirect
 
-CHALLENGE ROUTES:
-  GET  /api/challenges         - Get all challenges
-  POST /api/challenges/:name/solve - Mark challenge as solved
+CHALLENGE ENDPOINTS:
+  GET  /api/challenges          → List challenges
+  POST /api/challenges/:name/solve → Solve challenge
 
-SIMPLE MEANING: It's the main office that handles all requests.
+[ANALOGY]: Main office handling all requests
 
-================================================================================
-FILE: routes/views.js
-================================================================================
-WHAT: Routes to HTML pages - serves the frontend.
-WHAT IT DOES:
-  - Maps URLs to HTML files
-  - Example: "/" shows index.html, "/login" shows login.html
 
-SIMPLE MEANING: It's the directory that tells where each page is located.
+[FILE] routes/views.js
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       View Router
+PURPOSE:    Map URLs to HTML files
+DETAILS:
+  "/"         → index.html
+  "/login"    → login.html
+  "/books"    → books.html
+  etc.
 
-================================================================================
-                    FOLDER: public/
-================================================================================
+[ANALOGY]: Directory signpost
 
 ================================================================================
-FILE: public/index.html
+                           STATIC FILES (Frontend)
 ================================================================================
-WHAT: The home page - first page users see.
-WHAT IT DOES:
-  - Shows featured books
-  - Has search bar
-  - Shows categories
-  - Displays top hackers on scoreboard
-  - Navigation menu
 
+[FOLDER] public/
+─────────────────────────────────────────────────────────────────────────────
+
+[FILE] public/index.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Landing Page
+PURPOSE:    First impression
 FEATURES:
-  - Featured books section (first 4 books)
-  - Category buttons to filter books
+  - Featured books display
   - Search functionality
-  - Shows user menu when logged in
-  - Cart icon with item count
+  - Category navigation
+  - Scoreboard preview
+  - User authentication UI
 
-SIMPLE MEANING: It's the storefront display.
+[ANALOGY]: Storefront window display
 
-================================================================================
-FILE: public/login.html
-================================================================================
-WHAT: Login page for users.
-WHAT IT DOES:
-  - Has email and password fields
-  - Sends login request to /api/login
-  - Stores token in localStorage if successful
-  - Redirects to home page after login
 
-VULNERABILITY: The login endpoint is vulnerable to SQL injection!
-  - Try: email = "admin@owlbookshop.com'--" with any password
+[FILE] public/login.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Authentication
+PURPOSE:    User login
+VULNERABILITY:
+  SQL Injection via email field
+  Payload: admin@owlbookshop.com'--
+  
+[ANALOGY]: Identity verification door
 
-SIMPLE MEANING: It's the door where users prove who they are.
 
-================================================================================
-FILE: public/register.html
-================================================================================
-WHAT: Registration page for new users.
-WHAT IT DOES:
-  - Has name, email, password fields
-  - Sends registration to /api/register
-  - Creates new user account
-  - Auto-logs in after registration
+[FILE] public/register.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Registration
+PURPOSE:    New user signup
+VULNERABILITY:
+  Role parameter manipulation
+  Can register as admin!
 
-VULNERABILITY: Role parameter can be manipulated to register as admin!
+[ANALOGY]: New member registration desk
 
-SIMPLE MEANING: It's the new member signup desk.
 
-================================================================================
-FILE: public/books.html
-================================================================================
-WHAT: Catalog page showing all books.
-WHAT IT DOES:
-  - Displays all books in a grid
-  - Has search bar (VULNERABLE to SQL injection!)
-  - Category filter buttons
-  - Add to cart button on each book
+[FILE] public/books.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Catalog
+PURPOSE:    Browse books
+VULNERABILITY:
+  SQL Injection in search bar
+  
+[ANALOGY]: Library shelves
 
-HOW IT WORKS:
-  1. Loads all books from /api/books
-  2. Displays them in cards
-  3. Search sends query to /api/books/search
-  4. Category filter shows only matching books
 
-SIMPLE MEANING: It's the library shelves.
+[FILE] public/book-detail.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Product Page
+PURPOSE:    Book information
+VULNERABILITY:
+  Stored XSS in review submission
+  
+[ANALOGY]: Product information card
 
-================================================================================
-FILE: public/book-detail.html
-================================================================================
-WHAT: Detailed view of a single book.
-WHAT IT DOES:
-  - Shows full book information
-  - Displays reviews
-  - Has "Add to Cart" button
-  - Allows logged-in users to write reviews
 
+[FILE] public/cart.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Shopping Cart
+PURPOSE:    Manage cart items
 FEATURES:
-  - Large book image
-  - Title, author, ISBN, description, price
-  - Stock availability
-  - Customer reviews section
-  - Review submission form (VULNERABLE to XSS!)
+  - View items
+  - Update quantities
+  - Remove items
+  - Proceed to checkout
 
-SIMPLE MEANING: It's the book information card.
+[ANALOGY]: Shopping basket
 
-================================================================================
-FILE: public/cart.html
-================================================================================
-WHAT: Shopping cart page.
-WHAT IT DOES:
-  - Shows items added to cart
-  - Displays quantities and prices
-  - Calculates total
-  - Has "Remove" button for each item
-  - Has "Checkout" button
 
-HOW IT WORKS:
-  1. Gets cart items from /api/cart
-  2. Displays each item with quantity
-  3. Shows running total
-  4. Remove sends DELETE to /api/cart/:id
-
-SIMPLE MEANING: It's the shopping basket.
-
-================================================================================
-FILE: public/checkout.html
-================================================================================
-WHAT: Checkout page to place orders.
-WHAT IT DOES:
-  - Shows order summary
-  - Has shipping address form
-  - Has payment method selection
-  - Places order via /api/checkout
-
-HOW IT WORKS:
-  1. Displays cart items and total
-  2. User enters shipping address
-  3. User selects payment method
-  4. Submit sends POST to /api/checkout
-  5. Creates order and clears cart
-
-SIMPLE MEANING: It's the checkout counter.
-
-================================================================================
-FILE: public/orders.html
-================================================================================
-WHAT: Order history page.
-WHAT IT DOES:
-  - Shows all past orders
-  - Displays order status
-  - Shows items in each order
-  - Shows shipping address and payment method
-
-HOW IT WORKS:
-  1. Gets orders from /api/orders
-  2. For each order, gets order items
-  3. Displays order cards with details
-
-SIMPLE MEANING: It's the purchase history log.
-
-================================================================================
-FILE: public/profile.html
-================================================================================
-WHAT: User profile page.
-WHAT IT DOES:
-  - Shows user information
-  - Allows editing name, email, password
-  - Shows user score and role
-  - Has hidden IDOR section for admins
-
+[FILE] public/checkout.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Order Processing
+PURPOSE:    Complete purchase
 FEATURES:
-  - Display: name, email, role, score, join date
-  - Edit form for profile updates
-  - Admin can edit any user's profile (VULNERABILITY!)
+  - Order summary
+  - Shipping address
+  - Payment method
+  - Order submission
 
-SIMPLE MEANING: It's the user identity card.
+[ANALOGY]: Cash register
 
-================================================================================
-FILE: public/scoreboard.html
-================================================================================
-WHAT: CTF challenge scoreboard.
-WHAT IT DOES:
-  - Shows top hackers by score
-  - Lists all available challenges
-  - Shows user's stats and rank
-  - Tracks challenge progress
 
-HOW IT WORKS:
-  1. Gets users sorted by score from /api/scoreboard
-  2. Gets challenges from /api/challenges
-  3. User can click challenges to solve them
-  4. Solving adds points to user's score
+[FILE] public/orders.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Order History
+PURPOSE:    View past orders
+VULNERABILITY:
+  IDOR - can view other users' orders
+  
+[ANALOGY]: Purchase history log
 
-SIMPLE MEANING: It's the leaderboard for the hacking challenges.
 
-================================================================================
-FILE: public/admin.html
-================================================================================
-WHAT: Admin dashboard - hidden admin panel.
-WHAT IT DOES:
-  - Manages books (add, edit, delete)
-  - Manages users (view all)
-  - Manages orders (update status)
-  - Command execution terminal (VULNERABLE!)
-  - View challenges and solves
+[FILE] public/profile.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       User Profile
+PURPOSE:    Account management
+VULNERABILITY:
+  IDOR - can modify other users' profiles
+  
+[ANALOGY]: Identity card
 
+
+[FILE] public/scoreboard.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       CTF Leaderboard
+PURPOSE:    Track progress
+FEATURES:
+  - Top hackers list
+  - Challenge list
+  - User stats
+  - Progress tracking
+
+[ANALOGY]: Competition leaderboard
+
+
+[FILE] public/admin.html
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Admin Panel [HIDDEN]
+PURPOSE:    Management console
 SECTIONS:
-  1. Books Management - CRUD operations on books
-  2. Users Management - View all registered users
-  3. Orders Management - View and update orders
-  4. Challenges - View challenge statistics
-  5. Command Terminal - Execute system commands (DANGER!)
+  - Books CRUD
+  - Users management
+  - Orders management
+  - Challenge stats
+  - Command terminal [DANGEROUS!]
 
-VULNERABILITY: Command execution allows RCE (Remote Code Execution)!
-
-SIMPLE MEANING: It's the manager's office with special powers.
-
-================================================================================
-                    FOLDER: public/css/
-================================================================================
+VULNERABILITY:
+  Command Injection in terminal
+  Payload: whoami; ls
+  
+[ANALOGY]: Manager's office with nuclear codes
 
 ================================================================================
-FILE: public/css/styles.css
-================================================================================
-WHAT: All the styling - makes the app look good.
-WHAT IT DOES:
-  - Defines colors (dark blue theme with red accents)
-  - Styles all HTML elements
-  - Creates card designs
-  - Styles forms, buttons, tables
-  - Makes it responsive (mobile-friendly)
-  - Adds animations and hover effects
-
-COLOR SCHEME:
-  - Primary: #1a1a2e (dark blue)
-  - Secondary: #16213e (medium blue)
-  - Accent: #e94560 (red/pink)
-  - Success: #00d9a5 (green)
-  - Text: #eaeaea (light gray)
-
-SIMPLE MEANING: It's the interior designer that makes everything look nice.
-
-================================================================================
-                    FOLDER: public/js/
+                            ASSETS
 ================================================================================
 
-================================================================================
-FILE: public/js/api.js
-================================================================================
-WHAT: API client - handles all server communication.
-WHAT IT DOES:
-  - Provides functions to call API endpoints
-  - Handles authentication tokens
-  - Manages user login state
-  - Updates navigation based on auth state
+[FOLDER] public/css/
+─────────────────────────────────────────────────────────────────────────────
 
+[FILE] public/css/styles.css
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Styling
+PURPOSE:    Visual presentation
+THEME:
+  Primary:   #1a1a2e (dark blue)
+  Secondary: #16213e (medium blue)
+  Accent:    #e94560 (red/pink)
+  Success:   #00d9a5 (green)
+  Text:      #eaeaea (light gray)
+
+[ANALOGY]: Interior design
+
+
+[FOLDER] public/js/
+─────────────────────────────────────────────────────────────────────────────
+
+[FILE] public/js/api.js
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       API Client
+PURPOSE:    Server communication
 FUNCTIONS:
-  api.init()           - Initialize and check login state
-  api.get(endpoint)    - GET request
-  api.post(endpoint, data) - POST request
-  api.put(endpoint, data)   - PUT request
-  api.delete(endpoint)      - DELETE request
-  api.isLoggedIn()    - Check if user is logged in
-  api.logout()        - Log out user
-  api.setAuth()       - Set authentication
-  api.getUser()       - Get current user info
+  api.init()         → Initialize
+  api.get()         → GET request
+  api.post()        → POST request
+  api.put()         → PUT request
+  api.delete()      → DELETE request
+  api.isLoggedIn()  → Check auth
+  api.logout()      → Clear session
+  api.setAuth()     → Set token
+  api.getUser()     → Get user data
 
-HOW IT WORKS:
-  1. Stores token in localStorage
-  2. Adds token to all API requests
-  3. Returns responses from server
-  4. Handles errors (like 401 = not logged in)
+[ANALOGY]: Messenger between client and server
 
-SIMPLE MEANING: It's the messenger that talks to the server.
 
-================================================================================
-FILE: public/js/app.js
-================================================================================
-WHAT: General app utilities - shared functions.
-WHAT IT DOES:
-  - Shows toast notifications
-  - Formats dates nicely
-  - Formats currency amounts
-  - Checks authentication
-  - Checks admin access
-
+[FILE] public/js/app.js
+─────────────────────────────────────────────────────────────────────────────
+TYPE:       Utilities
+PURPOSE:    Common functions
 FUNCTIONS:
-  showToast(message, type) - Show popup message
-  formatDate(dateStr)      - Convert date to readable format
-  formatCurrency(amount)    - Add $ sign and decimals
-  requireAuth()            - Redirect if not logged in
-  requireAdmin()           - Redirect if not admin
+  showToast()       → Show notification
+  formatDate()      → Date formatting
+  formatCurrency() → Price formatting
+  requireAuth()    → Auth check
+  requireAdmin()   → Admin check
 
-SIMPLE MEANING: It's the helper toolbox with common tools.
-
-================================================================================
-                    SUMMARY - HOW EVERYTHING WORKS TOGETHER
-================================================================================
-
-1. USER VISITS WEBSITE
-   → server.js starts the app
-   → index.html loads in browser
-
-2. USER SEES HOMEPAGE
-   → JavaScript calls /api/books to get books
-   → JavaScript calls /api/categories to get categories
-   → Books display in cards on the page
-
-3. USER LOGS IN
-   → User goes to login.html
-   → Submits email/password to /api/login
-   → api.js (in routes/api.js) checks database
-   → If correct, creates JWT token
-   → Token stored in browser's localStorage
-   → User can now access protected pages
-
-4. USER ADDS BOOK TO CART
-   → Clicks "Add to Cart" button
-   → JavaScript calls /api/cart with POST
-   → Database saves cart item
-   → Cart count updates
-
-5. USER CHECKS OUT
-   → Goes to checkout page
-   → Submits order via /api/checkout
-   → Creates order in database
-   → Clears cart
-   → Order appears in order history
-
-6. USER EXPLOITS VULNERABILITY
-   → Example: SQL injection in login
-   → User enters: admin@owlbookshop.com'--
-   → SQL query becomes: SELECT * FROM users WHERE email = 'admin@owlbookshop.com'--' AND password = '...'
-   → -- comments out the password check
-   → User logs in as admin!
+[ANALOGY]: Toolbox with common tools
 
 ================================================================================
-                        VULNERABILITIES QUICK REFERENCE
+                        VULNERABILITY QUICK REFERENCE
 ================================================================================
 
-1. SQL INJECTION (Login)
-   → Email: admin@owlbookshop.com'--
+```
+╔══════════════════════════════════════════════════════════════════════╗
+║                         ATTACK CHEAT SHEET                            ║
+╚══════════════════════════════════════════════════════════════════════╝
+```
 
-2. SQL INJECTION (Search)
-   → Search: ' OR '1'='1
+[01] SQL INJECTION (LOGIN)
+    URL:    /api/login
+    PAYLOAD: admin@owlbookshop.com'--
+    NOTES:  Comments out password check
 
-3. STORED XSS (Reviews)
-   → Comment: <script>alert('XSS')</script>
+[02] SQL INJECTION (SEARCH)
+    URL:    /api/books/search
+    PAYLOAD: ' OR '1'='1
+    NOTES:  Returns all books
 
-4. IDOR (Profile Edit)
-   → Change your userId in the request to someone else's ID
+[03] STORED XSS (REVIEWS)
+    URL:    /api/reviews
+    PAYLOAD: <script>alert('XSS')</script>
+    NOTES:  Executes on page load
 
-5. COMMAND INJECTION (Admin)
-   → Terminal: whoami; ls
+[04] IDOR (PROFILE)
+    URL:    /api/profile
+    METHOD: PUT
+    NOTES:  Change userId to target's ID
 
-6. WEAK JWT SECRET
-   → Secret is "my-secret-key" (easy to guess!)
-   → Can forge tokens
+[05] IDOR (ORDERS)
+    URL:    /api/orders/:id
+    METHOD: GET
+    NOTES:  Iterate order IDs
 
-7. HIDDEN ADMIN PANEL
-   → URL: /admin.html or /~admin
+[06] COMMAND INJECTION
+    URL:    /api/admin/execute
+    PAYLOAD: whoami; ls -la
+    NOTES:  Remote code execution
 
-8. BACKUP FILE EXPOSURE
-   → URL: /backup.sql
+[07] WEAK JWT
+    SECRET: my-secret-key
+    TOOL:   jwt.io
+    NOTES:  Forge admin tokens
+
+[08] SSRF
+    URL:    /api/admin/books
+    FIELD:  imageUrl
+    NOTES:  Access internal services
 
 ================================================================================
-                            END OF FILE EXPLANATIONS
+                           SYSTEM ARCHITECTURE
+================================================================================
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                        REQUEST FLOW                                  │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│   CLIENT                    SERVER                  DATABASE        │
+│   ──────                    ──────                  ─────────        │
+│                                                                      │
+│  ┌──────────┐              ┌─────────┐              ┌─────────┐      │
+│  │ index.   │ ───[HTTP]──► │server.js│ ───────────►│SQLite   │      │
+│  │ html     │              │         │              │         │      │
+│  └──────────┘              └────┬────┘              └─────────┘      │
+│        ▲                       │                                       │
+│        │                       ▼                                       │
+│        │               ┌─────────────┐                               │
+│        └───────────────│  responses  │                               │
+│                        └─────────────┘                               │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                      AUTHENTICATION FLOW                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│   1. User submits credentials                                       │
+│        │                                                              │
+│        ▼                                                              │
+│   2. POST /api/login                                                 │
+│        │                                                              │
+│        ▼                                                              │
+│   3. SQL Query [VULNERABLE]                                          │
+│        │                                                              │
+│        ▼                                                              │
+│   4. Generate JWT (secret: my-secret-key) [WEAK]                    │
+│        │                                                              │
+│        ▼                                                              │
+│   5. Return token to client                                          │
+│        │                                                              │
+│        ▼                                                              │
+│   6. Client stores in localStorage                                   │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+================================================================================
+                              END OF FILE
+================================================================================
+Document Classification: INTERNAL
+Version: 1.0
+Last Updated: 2024
+Author: Security Research Team
 ================================================================================
