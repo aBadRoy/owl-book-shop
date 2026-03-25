@@ -3,15 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Orders - Owl Book Shop</title>
+    <title>Orders | OWL-SEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;500;600;700;900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
+    <div class="scanline"></div>
+    
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
             <a class="navbar-brand" href="/">
-                <span class="owl-icon">🦉</span> Owl Book Shop
+                <span class="owl-icon">🦉</span> OWL-SEC
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
@@ -30,7 +33,9 @@
     </nav>
 
     <main class="container py-4">
-        <h1 class="mb-4">📦 My Orders</h1>
+        <h1 style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--neon-cyan); margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 3px;">
+            <span style="color: var(--neon-green);">></span> My Orders
+        </h1>
         
         <div id="orders-content">
             <div class="loading"><div class="spinner"></div></div>
@@ -39,9 +44,11 @@
 
     <footer class="footer">
         <div class="container">
-            <p>🦉 Owl Book Shop - Security Training Application</p>
+            <p>🦉 OWL-SEC | <span style="color: var(--neon-red);">WARNING:</span> Authorized Access Only</p>
         </div>
     </footer>
+
+    <div class="toast-container" id="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/api.js"></script>
@@ -60,43 +67,46 @@
                 
                 if (orders.length === 0) {
                     container.innerHTML = `
-                        <div class="alert alert-info">
-                            <h4>No orders yet</h4>
-                            <a href="/books" class="btn btn-accent">Browse Books</a>
+                        <div class="auth-card" style="text-align: center; padding: 3rem;">
+                            <div style="font-size: 4rem; margin-bottom: 1.5rem;">📦</div>
+                            <h2 style="color: var(--text-secondary); font-family: 'Orbitron', sans-serif; margin-bottom: 1rem;">No Orders Yet</h2>
+                            <a href="/books" class="btn-accent">./browse_books.sh</a>
                         </div>
                     `;
                     return;
                 }
 
                 container.innerHTML = orders.map(order => `
-                    <div class="card mb-4">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <div>
-                                <strong>Order #${order.id}</strong>
-                                <span class="ms-3 text-muted">${formatDate(order.created_at)}</span>
-                            </div>
-                            <div class="d-flex align-items-center gap-3">
-                                <span class="badge ${getStatusBadge(order.status)}">${order.status}</span>
-                                <strong class="price">$${order.total.toFixed(2)}</strong>
+                    <div class="card" style="margin-bottom: 1.5rem;">
+                        <div class="card-header">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                                <div>
+                                    <span style="color: var(--neon-cyan); font-family: 'Orbitron', sans-serif;">Order #${order.id}</span>
+                                    <span class="text-muted" style="margin-left: 1rem;">${formatDate(order.created_at)}</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 1rem;">
+                                    <span class="${getStatusClass(order.status)}">${order.status.toUpperCase()}</span>
+                                    <span class="price">$${order.total.toFixed(2)}</span>
+                                </div>
                             </div>
                         </div>
                         <div class="card-body">
-                            <h6>Items:</h6>
+                            <h6 style="color: var(--neon-green); font-family: 'Orbitron', sans-serif; margin-bottom: 1rem;">> Items:</h6>
                             <div class="row">
                                 ${order.items.map(item => `
                                     <div class="col-md-6 mb-2">
-                                        <div class="d-flex align-items-center">
-                                            <span class="me-2">📚</span>
+                                        <div style="display: flex; align-items: center;">
+                                            <span style="margin-right: 0.5rem; color: var(--neon-cyan);">├─</span>
                                             <span>${item.title}</span>
-                                            <span class="text-muted ms-2">× ${item.quantity}</span>
+                                            <span class="text-muted" style="margin-left: 0.5rem;">× ${item.quantity}</span>
                                         </div>
                                     </div>
                                 `).join('')}
                             </div>
-                            <hr>
-                            <p class="mb-1"><strong>Shipping Address:</strong> ${order.shipping_address || 'N/A'}</p>
-                            <p class="mb-0"><strong>Payment Method:</strong> ${order.payment_method || 'N/A'}</p>
-                            <a href="/track/${order.id}" class="btn btn-outline-accent btn-sm mt-3">Track Order</a>
+                            <hr style="border-color: var(--border-color); margin: 1.5rem 0;">
+                            <p class="mb-1"><strong>Shipping Address:</strong> <span class="text-muted">${order.shipping_address || 'N/A'}</span></p>
+                            <p class="mb-3"><strong>Payment Method:</strong> <span class="text-muted">${order.payment_method || 'N/A'}</span></p>
+                            <a href="/track/${order.id}" class="btn-outline-accent btn-sm">./track_order.sh</a>
                         </div>
                     </div>
                 `).join('');
@@ -105,15 +115,15 @@
             }
         }
 
-        function getStatusBadge(status) {
-            const badges = {
-                'pending': 'bg-warning',
-                'processing': 'bg-info',
-                'shipped': 'bg-primary',
-                'delivered': 'bg-success',
-                'cancelled': 'bg-danger'
+        function getStatusClass(status) {
+            const classes = {
+                'pending': 'badge-accent',
+                'processing': 'badge-accent',
+                'shipped': 'badge-accent',
+                'delivered': 'badge-accent',
+                'cancelled': 'badge-accent'
             };
-            return badges[status] || 'bg-secondary';
+            return classes[status] || 'badge-accent';
         }
 
         api.init().then(loadOrders);

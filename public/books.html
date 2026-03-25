@@ -3,15 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Books - Owl Book Shop</title>
+    <title>Books | OWL-SEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;500;600;700;900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
+    <div class="scanline"></div>
+    
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
             <a class="navbar-brand" href="/">
-                <span class="owl-icon">🦉</span> Owl Book Shop
+                <span class="owl-icon">🦉</span> OWL-SEC
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
@@ -20,7 +23,7 @@
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
                     <li class="nav-item"><a class="nav-link active" href="/books">Books</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/cart">Cart <span id="cart-count" class="badge bg-danger">0</span></a></li>
+                    <li class="nav-item"><a class="nav-link" href="/cart">Cart [<span id="cart-count" class="text-success">0</span>]</a></li>
                     <li class="nav-item" id="nav-login"><a class="nav-link" href="/login">Login</a></li>
                     <li class="nav-item" id="nav-register"><a class="nav-link" href="/register">Register</a></li>
                     <li class="nav-item dropdown hidden-admin" id="nav-admin">
@@ -35,7 +38,7 @@
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark">
                             <li><a class="dropdown-item" href="/profile">Profile</a></li>
-                            <li><a class="dropdown-item" href="/orders">My Orders</a></li>
+                            <li><a class="dropdown-item" href="/orders">Orders</a></li>
                             <li><a class="dropdown-item" href="/scoreboard">Scoreboard</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="#" id="logout-btn">Logout</a></li>
@@ -47,11 +50,27 @@
     </nav>
 
     <main class="container py-4">
-        <h1 class="mb-4">📚 Book Catalog</h1>
+        <h1 style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--neon-cyan); margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 3px;">
+            <span style="color: var(--neon-green);">></span> Book Catalog
+        </h1>
+        
+        <div class="terminal-box" style="margin-bottom: 2rem;">
+            <div class="terminal-header">
+                <div class="terminal-dot red"></div>
+                <div class="terminal-dot yellow"></div>
+                <div class="terminal-dot green"></div>
+                <span style="margin-left: 1rem; color: #666; font-size: 0.8rem;">search@target:~</span>
+            </div>
+            <div class="terminal-body" style="padding: 1rem;">
+                <div style="color: var(--text-muted); font-size: 0.85rem;">
+                    <span style="color: var(--neon-red);">⚠</span> Try SQL injection here! Payload: <span style="color: var(--neon-green);">' OR '1'='1</span>
+                </div>
+            </div>
+        </div>
         
         <div class="search-bar mb-4">
-            <input type="text" class="form-control" id="search-input" placeholder="Search by title, author, or ISBN (try SQL injection here!)">
-            <button class="btn btn-accent mt-2" onclick="searchBooks()">Search</button>
+            <input type="text" class="form-control" id="search-input" placeholder="$ search_books --query='SQL injection here!'">
+            <button class="btn-accent mt-3" onclick="searchBooks()">./search.sh</button>
         </div>
 
         <div class="category-filter" id="categories">
@@ -65,9 +84,11 @@
 
     <footer class="footer">
         <div class="container">
-            <p>🦉 Owl Book Shop - Security Training Application</p>
+            <p>🦉 OWL-SEC | <span style="color: var(--neon-red);">WARNING:</span> Authorized Access Only</p>
         </div>
     </footer>
+
+    <div class="toast-container" id="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/api.js"></script>
@@ -147,17 +168,17 @@
             container.innerHTML = books.map(book => `
                 <div class="col-md-3 col-sm-6">
                     <div class="card">
-                        <img src="${book.image_url || 'https://via.placeholder.com/200x300/1a1a2e/ffffff?text=No+Cover'}" 
+                        <img src="${book.image_url || 'https://via.placeholder.com/200x300/0a0a0f/00ff41?text=NO+COVER'}" 
                              class="card-img-top" alt="${book.title}"
-                             onerror="this.src='https://via.placeholder.com/200x300/1a1a2e/ffffff?text=No+Cover'">
+                             onerror="this.src='https://via.placeholder.com/200x300/0a0a0f/00ff41?text=NO+COVER'">
                         <div class="card-body">
                             <h5 class="card-title">${book.title}</h5>
                             <p class="card-text">${book.author}</p>
-                            <p class="card-text small text-muted">ISBN: ${book.isbn || 'N/A'}</p>
+                            <p class="card-text" style="font-size: 0.75rem; color: var(--text-muted);">ISBN: ${book.isbn || 'N/A'}</p>
                             <p class="price">$${book.price.toFixed(2)}</p>
-                            <div class="d-flex gap-2">
-                                <a href="/book/${book.id}" class="btn btn-outline-accent flex-grow-1">View Details</a>
-                                <button class="btn btn-accent" onclick="addToCart(${book.id})">🛒</button>
+                            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                                <a href="/book/${book.id}" class="btn-outline-accent" style="flex: 1; text-align: center; font-size: 0.75rem; padding: 0.5rem;">View</a>
+                                <button class="btn-accent" style="padding: 0.5rem;" onclick="addToCart(${book.id})">+</button>
                             </div>
                         </div>
                     </div>
@@ -186,6 +207,15 @@
                 const cart = await api.get('/cart');
                 document.getElementById('cart-count').textContent = cart.items.length;
             } catch (err) {}
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
         }
 
         const urlParams = new URLSearchParams(window.location.search);

@@ -3,24 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shopping Cart - Owl Book Shop</title>
+    <title>Cart | OWL-SEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;500;600;700;900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
+    <div class="scanline"></div>
+    
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
             <a class="navbar-brand" href="/">
-                <span class="owl-icon">🦉</span> Owl Book Shop
+                <span class="owl-icon">🦉</span> OWL-SEC
             </a>
             <div class="navbar-nav ms-auto">
-                <a class="nav-link" href="/books">Continue Shopping</a>
+                <a class="nav-link" href="/books">← Continue Shopping</a>
             </div>
         </div>
     </nav>
 
     <main class="container py-4">
-        <h1 class="mb-4">🛒 Shopping Cart</h1>
+        <h1 style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--neon-cyan); margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 3px;">
+            <span style="color: var(--neon-green);">></span> Shopping Cart
+        </h1>
         
         <div id="cart-content">
             <div class="loading"><div class="spinner"></div></div>
@@ -29,9 +34,11 @@
 
     <footer class="footer">
         <div class="container">
-            <p>🦉 Owl Book Shop - Security Training Application</p>
+            <p>🦉 OWL-SEC | <span style="color: var(--neon-red);">WARNING:</span> Authorized Access Only</p>
         </div>
     </footer>
+
+    <div class="toast-container" id="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/api.js"></script>
@@ -40,10 +47,14 @@
         async function loadCart() {
             if (!api.isLoggedIn()) {
                 document.getElementById('cart-content').innerHTML = `
-                    <div class="alert alert-warning">
-                        <h4>Please login to view your cart</h4>
-                        <a href="/login" class="btn btn-accent">Login</a>
-                        <a href="/register" class="btn btn-outline-accent">Register</a>
+                    <div class="auth-card" style="text-align: center; padding: 3rem;">
+                        <div style="font-size: 4rem; margin-bottom: 1.5rem;">🔒</div>
+                        <h2 style="color: var(--neon-yellow); font-family: 'Orbitron', sans-serif; margin-bottom: 1rem;">Access Denied</h2>
+                        <p class="text-muted" style="margin-bottom: 2rem;">Please login to view your cart</p>
+                        <div style="display: flex; gap: 1rem; justify-content: center;">
+                            <a href="/login" class="btn-accent">./login.sh</a>
+                            <a href="/register" class="btn-outline-accent">./register.sh</a>
+                        </div>
                     </div>
                 `;
                 return;
@@ -56,9 +67,11 @@
                 
                 if (cart.items.length === 0) {
                     container.innerHTML = `
-                        <div class="alert alert-info">
-                            <h4>Your cart is empty</h4>
-                            <a href="/books" class="btn btn-accent">Browse Books</a>
+                        <div class="auth-card" style="text-align: center; padding: 3rem;">
+                            <div style="font-size: 4rem; margin-bottom: 1.5rem;">📭</div>
+                            <h2 style="color: var(--text-secondary); font-family: 'Orbitron', sans-serif; margin-bottom: 1rem;">Cart Empty</h2>
+                            <p class="text-muted" style="margin-bottom: 2rem;">No items in your cart yet</p>
+                            <a href="/books" class="btn-accent">./browse_books.sh</a>
                         </div>
                     `;
                     return;
@@ -69,41 +82,39 @@
                         <div class="col-lg-8">
                             ${cart.items.map(item => `
                                 <div class="cart-item" id="cart-item-${item.id}">
-                                    <img src="${item.image_url || 'https://via.placeholder.com/80x100/1a1a2e/ffffff?text=Book'}" 
+                                    <img src="${item.image_url || 'https://via.placeholder.com/80x100/0a0a0f/00ff41?text=BOOK'}" 
                                          alt="${item.title}"
-                                         onerror="this.src='https://via.placeholder.com/80x100/1a1a2e/ffffff?text=Book'">
-                                    <div class="flex-grow-1 ms-3">
-                                        <h5>${item.title}</h5>
+                                         onerror="this.src='https://via.placeholder.com/80x100/0a0a0f/00ff41?text=BOOK'">
+                                    <div style="flex: 1; margin-left: 1.5rem;">
+                                        <h5 style="color: var(--neon-cyan);">${item.title}</h5>
                                         <p class="text-muted mb-1">${item.author}</p>
                                         <p class="price mb-0">$${item.price.toFixed(2)}</p>
                                     </div>
-                                    <div class="d-flex align-items-center gap-3">
-                                        <span class="badge bg-secondary">Qty: ${item.quantity}</span>
+                                    <div style="display: flex; align-items: center; gap: 1.5rem;">
+                                        <span class="badge-accent">Qty: ${item.quantity}</span>
                                         <span class="price">$${(item.price * item.quantity).toFixed(2)}</span>
-                                        <button class="btn btn-danger btn-sm" onclick="removeFromCart(${item.id})">✕</button>
+                                        <button class="btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="removeFromCart(${item.id})">✕</button>
                                     </div>
                                 </div>
                             `).join('')}
                         </div>
                         <div class="col-lg-4">
-                            <div class="card">
-                                <div class="card-body">
-                                    <h5 class="card-title">Order Summary</h5>
-                                    <div class="d-flex justify-content-between mb-2">
-                                        <span>Subtotal</span>
-                                        <span>$${cart.total.toFixed(2)}</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between mb-2">
-                                        <span>Shipping</span>
-                                        <span>Free</span>
-                                    </div>
-                                    <hr>
-                                    <div class="d-flex justify-content-between mb-3">
-                                        <strong>Total</strong>
-                                        <strong class="price">$${cart.total.toFixed(2)}</strong>
-                                    </div>
-                                    <a href="/checkout" class="btn btn-accent w-100">Proceed to Checkout</a>
+                            <div class="card" style="padding: 2rem;">
+                                <h4 style="font-family: 'Orbitron', sans-serif; color: var(--neon-cyan); margin-bottom: 1.5rem;">> Order Summary</h4>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                                    <span class="text-muted">Subtotal</span>
+                                    <span>$${cart.total.toFixed(2)}</span>
                                 </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                                    <span class="text-muted">Shipping</span>
+                                    <span style="color: var(--neon-green);">FREE</span>
+                                </div>
+                                <hr style="border-color: var(--border-color);">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+                                    <strong style="font-size: 1.2rem;">Total</strong>
+                                    <strong class="price" style="font-size: 1.5rem;">$${cart.total.toFixed(2)}</strong>
+                                </div>
+                                <a href="/checkout" class="btn-accent w-100" style="text-align: center;">./checkout.sh</a>
                             </div>
                         </div>
                     </div>
@@ -127,8 +138,8 @@
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container') || createToastContainer();
             const toast = document.createElement('div');
-            toast.className = `toast show bg-${type} border-0`;
-            toast.innerHTML = `<div class="toast-body text-white">${message}</div>`;
+            toast.className = 'toast';
+            toast.innerHTML = message;
             container.appendChild(toast);
             setTimeout(() => toast.remove(), 3000);
         }

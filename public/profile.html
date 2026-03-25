@@ -3,15 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - Owl Book Shop</title>
+    <title>Profile | OWL-SEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;500;600;700;900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
+    <div class="scanline"></div>
+    
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
             <a class="navbar-brand" href="/">
-                <span class="owl-icon">🦉</span> Owl Book Shop
+                <span class="owl-icon">🦉</span> OWL-SEC
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
@@ -31,56 +34,59 @@
     </nav>
 
     <main class="container py-4">
-        <h1 class="mb-4">👤 My Profile</h1>
+        <h1 style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--neon-cyan); margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 3px;">
+            <span style="color: var(--neon-green);">></span> User Profile
+        </h1>
         
         <div class="row">
             <div class="col-lg-4">
-                <div class="card">
-                    <div class="card-body text-center">
-                        <div style="font-size: 4rem; margin-bottom: 1rem;">🦉</div>
-                        <h4 id="profile-name">Loading...</h4>
-                        <p id="profile-email" class="text-muted"></p>
-                        <span id="profile-role" class="badge badge-accent"></span>
-                        <hr>
-                        <p class="mb-1">Score: <strong id="profile-score" class="text-success">0</strong> points</p>
-                        <p class="mb-0 text-muted small">Member since <span id="profile-created"></span></p>
-                    </div>
+                <div class="card" style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 5rem; margin-bottom: 1rem; text-shadow: 0 0 20px var(--neon-green);">🦉</div>
+                    <h3 id="profile-name" style="color: var(--neon-cyan); font-family: 'Orbitron', sans-serif;">Loading...</h3>
+                    <p id="profile-email" class="text-muted"></p>
+                    <span id="profile-role" class="badge-accent"></span>
+                    <hr style="border-color: var(--border-color); margin: 1.5rem 0;">
+                    <p class="mb-1">Score: <strong id="profile-score" class="price">0</strong> points</p>
+                    <p class="mb-0 text-muted" style="font-size: 0.85rem;">Member since <span id="profile-created"></span></p>
                 </div>
             </div>
             <div class="col-lg-8">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title mb-4">Edit Profile</h5>
-                        <form id="profile-form">
-                            <div class="mb-3">
-                                <label class="form-label">Name</label>
-                                <input type="text" class="form-control" id="name" required>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Email</label>
-                                <input type="email" class="form-control" id="email">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">New Password (leave blank to keep current)</label>
-                                <input type="password" class="form-control" id="password" placeholder="Enter new password">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Hint: Try editing another user's profile via IDOR</label>
-                            </div>
-                            <button type="submit" class="btn btn-accent">Save Changes</button>
-                        </form>
-                    </div>
+                <div class="card" style="padding: 2rem;">
+                    <h4 style="font-family: 'Orbitron', sans-serif; color: var(--neon-cyan); margin-bottom: 1.5rem;">
+                        <span style="color: var(--neon-green);">></span> Edit Profile
+                    </h4>
+                    <form id="profile-form">
+                        <div class="mb-4">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" id="name" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">New Password (leave blank to keep current)</label>
+                            <input type="password" class="form-control" id="password" placeholder="********">
+                        </div>
+                        <div class="mb-4" style="background: rgba(255, 0, 64, 0.1); border: 1px solid rgba(255, 0, 64, 0.2); padding: 1rem; border-radius: 4px;">
+                            <span style="color: var(--neon-red); font-size: 0.8rem;">⚠ HINT:</span>
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;"> Try editing another user's profile via IDOR</span>
+                        </div>
+                        <button type="submit" class="btn-accent">./save_profile.sh</button>
+                    </form>
                 </div>
 
                 <div class="card mt-4" id="user-id-section" style="display: none;">
                     <div class="card-body">
-                        <h5 class="card-title mb-4">🔓 IDOR Challenge</h5>
-                        <div class="mb-3">
+                        <h4 style="font-family: 'Orbitron', sans-serif; color: var(--neon-red); margin-bottom: 1.5rem;">
+                            <span style="color: var(--neon-green);">></span> 🔓 IDOR Challenge
+                        </h4>
+                        <div class="mb-4">
                             <label class="form-label">Target User ID</label>
                             <input type="number" class="form-control" id="target-user-id" placeholder="Enter user ID to edit">
                             <small class="text-muted">Try changing another user's profile!</small>
                         </div>
-                        <button type="button" class="btn btn-outline-accent" onclick="updateAnotherUser()">Update User</button>
+                        <button type="button" class="btn-outline-accent" onclick="updateAnotherUser()">./exploit_idor.sh</button>
                     </div>
                 </div>
             </div>
@@ -89,9 +95,11 @@
 
     <footer class="footer">
         <div class="container">
-            <p>🦉 Owl Book Shop - Security Training Application</p>
+            <p>🦉 OWL-SEC | <span style="color: var(--neon-red);">WARNING:</span> Authorized Access Only</p>
         </div>
     </footer>
+
+    <div class="toast-container" id="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/api.js"></script>
@@ -159,6 +167,15 @@
             } catch (err) {
                 showToast('Failed to update user profile', 'danger');
             }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
         }
 
         api.init().then(loadProfile);

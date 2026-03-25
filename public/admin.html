@@ -3,15 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Owl Book Shop</title>
+    <title>Admin Dashboard | OWL-SEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;500;600;700;900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+    <div class="scanline"></div>
+    
+    <nav class="navbar navbar-expand-lg navbar-dark" style="border-bottom: 1px solid var(--neon-red);">
         <div class="container">
-            <a class="navbar-brand" href="/">
-                <span class="owl-icon">🦉</span> Admin Panel
+            <a class="navbar-brand" href="/" style="color: var(--neon-red) !important; text-shadow: var(--glow-red);">
+                <span class="owl-icon">🦉</span> ADMIN PANEL
             </a>
             <div class="navbar-nav ms-auto">
                 <a class="nav-link" href="/">← Back to Shop</a>
@@ -22,102 +25,104 @@
     </nav>
 
     <main class="container py-4">
-        <h1 class="mb-4">⚙️ Admin Dashboard</h1>
+        <h1 style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--neon-red); margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 3px;">
+            <span style="color: var(--neon-green);">></span> Admin Dashboard
+        </h1>
         
         <div class="admin-nav">
             <button class="admin-nav-btn active" onclick="showSection('books')">📚 Books</button>
             <button class="admin-nav-btn" onclick="showSection('users')">👥 Users</button>
             <button class="admin-nav-btn" onclick="showSection('orders')">📦 Orders</button>
             <button class="admin-nav-btn" onclick="showSection('challenges')">🎯 Challenges</button>
-            <button class="admin-nav-btn" onclick="showSection('command')">💻 Command</button>
+            <button class="admin-nav-btn" onclick="showSection('command')" style="border-color: var(--neon-red); color: var(--neon-red);">💻 Command</button>
         </div>
 
         <div id="section-books" class="admin-section">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3>Manage Books</h3>
-                <button class="btn btn-accent" onclick="showBookForm()">+ Add Book</button>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3 style="font-family: 'Orbitron', sans-serif; color: var(--neon-cyan);">> Manage Books</h3>
+                <button class="btn-accent" onclick="showBookForm()">./add_book.sh</button>
             </div>
-            <div id="book-form" class="card mb-4" style="display: none;">
-                <div class="card-body">
-                    <h5 class="card-title">Add/Edit Book</h5>
-                    <form id="book-form-element">
-                        <input type="hidden" id="book-id">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Title</label>
-                                <input type="text" class="form-control" id="book-title" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Author</label>
-                                <input type="text" class="form-control" id="book-author" required>
-                            </div>
+            <div id="book-form" class="card mb-4" style="display: none; padding: 2rem;">
+                <h5 style="font-family: 'Orbitron', sans-serif; color: var(--neon-cyan); margin-bottom: 1.5rem;">> Add/Edit Book</h5>
+                <form id="book-form-element">
+                    <input type="hidden" id="book-id">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" id="book-title" required>
                         </div>
-                        <div class="row">
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">ISBN</label>
-                                <input type="text" class="form-control" id="book-isbn">
-                            </div>
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Price</label>
-                                <input type="number" step="0.01" class="form-control" id="book-price" required>
-                            </div>
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Stock</label>
-                                <input type="number" class="form-control" id="book-stock" required>
-                            </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Author</label>
+                            <input type="text" class="form-control" id="book-author" required>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Category</label>
-                                <input type="text" class="form-control" id="book-category">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Image URL</label>
-                                <input type="text" class="form-control" id="book-image" placeholder="https://...">
-                            </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <label class="form-label">ISBN</label>
+                            <input type="text" class="form-control" id="book-isbn">
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Description</label>
-                            <textarea class="form-control" id="book-description" rows="3"></textarea>
+                        <div class="col-md-4 mb-4">
+                            <label class="form-label">Price</label>
+                            <input type="number" step="0.01" class="form-control" id="book-price" required>
                         </div>
-                        <button type="submit" class="btn btn-accent">Save Book</button>
-                        <button type="button" class="btn btn-outline-secondary" onclick="hideBookForm()">Cancel</button>
-                    </form>
-                </div>
+                        <div class="col-md-4 mb-4">
+                            <label class="form-label">Stock</label>
+                            <input type="number" class="form-control" id="book-stock" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Category</label>
+                            <input type="text" class="form-control" id="book-category">
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Image URL</label>
+                            <input type="text" class="form-control" id="book-image" placeholder="https://...">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="book-description" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn-accent">./save_book.sh</button>
+                    <button type="button" class="btn-outline-accent" style="margin-left: 1rem;" onclick="hideBookForm()">Cancel</button>
+                </form>
             </div>
             <div id="books-table"></div>
         </div>
 
         <div id="section-users" class="admin-section" style="display: none;">
-            <h3 class="mb-4">Manage Users</h3>
+            <h3 style="font-family: 'Orbitron', sans-serif; color: var(--neon-cyan); margin-bottom: 2rem;">> Manage Users</h3>
             <div id="users-table"></div>
         </div>
 
         <div id="section-orders" class="admin-section" style="display: none;">
-            <h3 class="mb-4">Manage Orders</h3>
+            <h3 style="font-family: 'Orbitron', sans-serif; color: var(--neon-cyan); margin-bottom: 2rem;">> Manage Orders</h3>
             <div id="orders-table"></div>
         </div>
 
         <div id="section-challenges" class="admin-section" style="display: none;">
-            <h3 class="mb-4">Manage Challenges</h3>
+            <h3 style="font-family: 'Orbitron', sans-serif; color: var(--neon-cyan); margin-bottom: 2rem;">> Manage Challenges</h3>
             <div id="challenges-table"></div>
         </div>
 
         <div id="section-command" class="admin-section" style="display: none;">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">⚠️ Command Execution (Vulnerable!)</h5>
-                    <p class="text-muted">This panel allows command execution. Use responsibly.</p>
-                    <div class="mb-3">
-                        <label class="form-label">Command</label>
-                        <input type="text" class="form-control" id="command-input" placeholder="ls, whoami, dir, etc.">
-                    </div>
-                    <button class="btn btn-accent" onclick="executeCommand()">Execute</button>
-                    <button class="btn btn-outline-secondary" onclick="clearOutput()">Clear</button>
-                    <div class="mt-3">
-                        <label class="form-label">Output</label>
-                        <pre id="command-output" class="bg-dark text-success p-3 rounded" style="min-height: 200px; white-space: pre-wrap;"></pre>
-                    </div>
+            <div class="card" style="padding: 2rem;">
+                <h4 style="font-family: 'Orbitron', sans-serif; color: var(--neon-red); margin-bottom: 1rem;">
+                    <span style="color: var(--neon-yellow);">⚠</span> Command Execution 
+                </h4>
+                <p class="text-muted" style="margin-bottom: 1.5rem; font-size: 0.85rem;">This panel allows command execution. Use responsibly.</p>
+                <div class="mb-4">
+                    <label class="form-label">Command</label>
+                    <input type="text" class="form-control" id="command-input" placeholder="ls, whoami, dir, etc.">
+                </div>
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                    <button class="btn-danger" onclick="executeCommand()">./execute.sh</button>
+                    <button class="btn-outline-accent" onclick="clearOutput()">./clear.sh</button>
+                </div>
+                <div>
+                    <label class="form-label">Output</label>
+                    <pre id="command-output" style="min-height: 200px;">$ Awaiting command...</pre>
                 </div>
             </div>
         </div>
@@ -125,9 +130,11 @@
 
     <footer class="footer">
         <div class="container">
-            <p>⚠️ Admin Panel - For authorized personnel only</p>
+            <p>⚠️ <span style="color: var(--neon-red);">Admin Panel</span> - For authorized personnel only</p>
         </div>
     </footer>
+
+    <div class="toast-container" id="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/api.js"></script>
@@ -146,7 +153,9 @@
             document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
             document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(`section-${section}`).style.display = 'block';
-            event.target.classList.add('active');
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
 
             if (section === 'books') loadBooks();
             if (section === 'users') loadUsers();
@@ -173,14 +182,14 @@
                         <tbody>
                             ${books.map(book => `
                                 <tr>
-                                    <td>${book.id}</td>
+                                    <td style="color: var(--neon-cyan);">${book.id}</td>
                                     <td>${book.title}</td>
-                                    <td>${book.author}</td>
-                                    <td>$${book.price}</td>
+                                    <td class="text-muted">${book.author}</td>
+                                    <td class="price">$${book.price}</td>
                                     <td>${book.stock}</td>
                                     <td>
-                                        <button class="btn btn-sm btn-warning" onclick="editBook(${book.id})">Edit</button>
-                                        <button class="btn btn-sm btn-danger" onclick="deleteBook(${book.id})">Delete</button>
+                                        <button class="btn-warning btn-sm" onclick="editBook(${book.id})">Edit</button>
+                                        <button class="btn-danger btn-sm" onclick="deleteBook(${book.id})">Del</button>
                                     </td>
                                 </tr>
                             `).join('')}
@@ -211,12 +220,12 @@
                         <tbody>
                             ${users.map(user => `
                                 <tr>
-                                    <td>${user.id}</td>
+                                    <td style="color: var(--neon-cyan);">${user.id}</td>
                                     <td>${user.name}</td>
-                                    <td>${user.email}</td>
-                                    <td><span class="badge ${user.role === 'admin' ? 'bg-danger' : 'bg-info'}">${user.role}</span></td>
-                                    <td>${user.score}</td>
-                                    <td>${formatDate(user.created_at)}</td>
+                                    <td class="text-muted">${user.email}</td>
+                                    <td><span class="${user.role === 'admin' ? 'badge-accent' : 'badge-accent'}">${user.role.toUpperCase()}</span></td>
+                                    <td class="price">${user.score}</td>
+                                    <td class="text-muted">${formatDate(user.created_at)}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -246,11 +255,11 @@
                         <tbody>
                             ${orders.map(order => `
                                 <tr>
-                                    <td>${order.id}</td>
+                                    <td style="color: var(--neon-cyan);">${order.id}</td>
                                     <td>${order.user_name}<br><small class="text-muted">${order.user_email}</small></td>
-                                    <td>$${order.total}</td>
+                                    <td class="price">$${order.total}</td>
                                     <td>
-                                        <select class="form-select form-select-sm" onchange="updateOrderStatus(${order.id}, this.value)">
+                                        <select class="form-select form-select-sm" style="width: auto;" onchange="updateOrderStatus(${order.id}, this.value)">
                                             <option ${order.status === 'pending' ? 'selected' : ''}>pending</option>
                                             <option ${order.status === 'processing' ? 'selected' : ''}>processing</option>
                                             <option ${order.status === 'shipped' ? 'selected' : ''}>shipped</option>
@@ -258,9 +267,9 @@
                                             <option ${order.status === 'cancelled' ? 'selected' : ''}>cancelled</option>
                                         </select>
                                     </td>
-                                    <td>${formatDate(order.created_at)}</td>
+                                    <td class="text-muted">${formatDate(order.created_at)}</td>
                                     <td>
-                                        <button class="btn btn-sm btn-info" onclick="viewOrder(${order.id})">View</button>
+                                        <button class="btn-accent btn-sm" onclick="viewOrder(${order.id})">View</button>
                                     </td>
                                 </tr>
                             `).join('')}
@@ -289,9 +298,9 @@
                         <tbody>
                             ${challenges.map(ch => `
                                 <tr>
-                                    <td>${ch.name}</td>
-                                    <td><span class="badge bg-primary">${ch.category}</span></td>
-                                    <td>${ch.points}</td>
+                                    <td style="color: var(--neon-cyan);">${ch.name}</td>
+                                    <td><span class="badge-accent">${ch.category}</span></td>
+                                    <td class="price">${ch.points}</td>
                                     <td>${ch.solved_by ? ch.solved_by.split(',').length : 0}</td>
                                 </tr>
                             `).join('')}
@@ -401,8 +410,17 @@
         }
 
         function clearOutput() {
-            document.getElementById('command-output').textContent = '';
+            document.getElementById('command-output').textContent = '$ Awaiting command...';
             document.getElementById('command-input').value = '';
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
         }
 
         checkAdmin().then(() => {
