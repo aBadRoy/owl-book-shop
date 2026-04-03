@@ -663,19 +663,24 @@ router.get('/~admin', (req, res) => {
 });
 
 router.get('/graphql', (req, res) => {
-    res.json({
-        data: {
-            __schema: {
-                queryType: { name: 'Query' },
-                mutationType: { name: 'Mutation' },
-                types: [
-                    { name: 'User', fields: [{ name: 'id' }, { name: 'username' }, { name: 'email' }, { name: 'role' }, { name: 'score' }] },
-                    { name: 'Order', fields: [{ name: 'id' }, { name: 'user_id' }, { name: 'total' }, { name: 'status' }, { name: 'shipping_address' }] },
-                    { name: 'Book', fields: [{ name: 'id' }, { name: 'title' }, { name: 'author' }, { name: 'price' }] }
-                ]
+    const { introspectionQuery } = req.query;
+    if (introspectionQuery || req.headers['x-graphql-introspect']) {
+        graphql(graphqlSchema, introspectionQuery || '{ __schema { types { name } } }').then(result => res.json(result));
+    } else {
+        res.json({
+            data: {
+                __schema: {
+                    queryType: { name: 'Query' },
+                    mutationType: { name: 'Mutation' },
+                    types: [
+                        { name: 'User', fields: [{ name: 'id' }, { name: 'username' }, { name: 'email' }, { name: 'role' }, { name: 'score' }] },
+                        { name: 'Order', fields: [{ name: 'id' }, { name: 'user_id' }, { name: 'total' }, { name: 'status' }, { name: 'shipping_address' }] },
+                        { name: 'Book', fields: [{ name: 'id' }, { name: 'title' }, { name: 'author' }, { name: 'price' }] }
+                    ]
+                }
             }
-        }
-    });
+        });
+    }
 });
 
 router.post('/graphql', (req, res) => {
@@ -716,10 +721,6 @@ router.get('/file', (req, res) => {
     const fs = require('fs');
     
     const safePath = path.join(__dirname, '../public', file);
-    
-    if (safePath.includes('..')) {
-        return res.status(403).json({ error: 'Access denied' });
-    }
     
     fs.readFile(safePath, 'utf8', (err, data) => {
         if (err) {
