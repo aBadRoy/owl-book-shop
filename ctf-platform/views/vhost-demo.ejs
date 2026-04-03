@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VHost Demo - HACK_CTF</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-card: #1a1a2e; --accent-green: #00ff41; --accent-red: #ff0040; --accent-cyan: #00d4ff; --accent-yellow: #ffff00; --text-primary: #e0e0e0; --border: #333; }
+        body { font-family: 'JetBrains Mono', monospace; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { font-family: 'Orbitron', sans-serif; color: var(--accent-green); margin-bottom: 2rem; }
+        .hint { background: rgba(255,0,64,0.1); border: 1px solid var(--accent-red); padding: 1rem; margin-bottom: 2rem; color: var(--accent-red); }
+        .info { background: var(--bg-card); border: 1px solid var(--border); padding: 1.5rem; margin-bottom: 1.5rem; }
+        .info strong { color: var(--accent-yellow); }
+        .info code { color: var(--accent-cyan); }
+        .info-box { background: var(--bg-card); border: 1px solid var(--border); padding: 1.5rem; }
+        .info-box h3 { color: var(--accent-cyan); margin-bottom: 1rem; }
+        .info-box code { color: var(--accent-green); display: block; margin: 0.5rem 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>VIRTUAL HOST DEMO</h1>
+        <div class="hint">
+            ⚠️ This page demonstrates Host Header Injection vulnerability!<br>
+            The Host header is used unsafely in this application.
+        </div>
+        <div class="info">
+            <p><strong>Your Host Header:</strong> <code><%= host %></code></p>
+            <p style="margin-top: 0.5rem; color: var(--text-primary);">The application uses the Host header to generate URLs and internal links. Try changing it to see the effect!</p>
+        </div>
+        <div class="info-box">
+            <h3>Try These Host Header Values:</h3>
+            <code>Host: localhost</code>
+            <code>Host: 127.0.0.1</code>
+            <code>Host: evil.com</code>
+            <code>Host: admin.local</code>
+        </div>
+    </div>
+</body>
+</html>

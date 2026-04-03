@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Viewer - HACK_CTF</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-card: #1a1a2e; --accent-green: #00ff41; --accent-red: #ff0040; --accent-cyan: #00d4ff; --text-primary: #e0e0e0; --text-secondary: #808080; --border: #333; }
+        body { font-family: 'JetBrains Mono', monospace; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 2rem; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { font-family: 'Orbitron', sans-serif; color: var(--accent-green); margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; color: var(--accent-cyan); margin-bottom: 0.5rem; }
+        .form-group input { width: 100%; padding: 0.75rem; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+        .btn { padding: 0.75rem 2rem; border: 1px solid var(--accent-green); background: transparent; color: var(--accent-green); cursor: pointer; }
+        .btn:hover { background: var(--accent-green); color: var(--bg-primary); }
+        .file-content { background: var(--bg-card); border: 1px solid var(--border); padding: 1.5rem; white-space: pre-wrap; word-break: break-all; min-height: 300px; margin-top: 2rem; }
+        .error { color: var(--accent-red); padding: 1rem; background: rgba(255,0,64,0.1); border: 1px solid var(--accent-red); margin-top: 1rem; }
+        .hint { background: rgba(255,0,64,0.1); border: 1px solid var(--accent-red); padding: 1rem; margin-bottom: 1rem; color: var(--accent-red); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>FILE VIEWER</h1>
+        <div class="hint">⚠️ This endpoint is vulnerable to Path Traversal!</div>
+        <form method="GET" action="/file">
+            <div class="form-group">
+                <label>File Path:</label>
+                <input type="text" name="path" placeholder="e.g., ../../../../etc/passwd or ..\\..\\..\\Windows\\win.ini">
+            </div>
+            <button type="submit" class="btn">VIEW FILE</button>
+        </form>
+        <% if (error) { %>
+            <div class="error">Error: <%= error %></div>
+        <% } %>
+        <% if (content) { %>
+            <div class="file-content"><%= content %></div>
+        <% } %>
+    </div>
+</body>
+</html>

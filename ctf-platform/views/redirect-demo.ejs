@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirect Demo - HACK_CTF</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-card: #1a1a2e; --accent-green: #00ff41; --accent-red: #ff0040; --accent-cyan: #00d4ff; --text-primary: #e0e0e0; --border: #333; }
+        body { font-family: 'JetBrains Mono', monospace; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { font-family: 'Orbitron', sans-serif; color: var(--accent-green); margin-bottom: 2rem; }
+        .hint { background: rgba(255,0,64,0.1); border: 1px solid var(--accent-red); padding: 1rem; margin-bottom: 2rem; color: var(--accent-red); }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; color: var(--accent-cyan); margin-bottom: 0.5rem; }
+        .form-group input { width: 100%; padding: 0.75rem; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+        .btn { padding: 0.75rem 2rem; border: 1px solid var(--accent-green); background: transparent; color: var(--accent-green); cursor: pointer; }
+        .btn:hover { background: var(--accent-green); color: var(--bg-primary); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>REDIRECT DEMO</h1>
+        <div class="hint">
+            ⚠️ This endpoint is vulnerable to Open Redirect and Referer Header Injection!
+        </div>
+        <form method="GET" action="/redirect">
+            <div class="form-group">
+                <label>Redirect URL:</label>
+                <input type="text" name="url" placeholder="e.g., https://evil.com">
+            </div>
+            <div class="form-group">
+                <label>Referer (optional):</label>
+                <input type="text" name="referer" placeholder="e.g., http://localhost/admin">
+            </div>
+            <button type="submit" class="btn">REDIRECT</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - HACK_CTF</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-primary: #0a0a0f; --bg-secondary: #12121a; --accent-red: #ff0040; --accent-green: #00ff41; --text-primary: #e0e0e0; }
+        body { font-family: 'JetBrains Mono', monospace; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .error-container { text-align: center; padding: 3rem; }
+        h1 { font-size: 5rem; color: var(--accent-red); text-shadow: 0 0 30px var(--accent-red); margin-bottom: 1rem; }
+        p { font-size: 1.2rem; margin-bottom: 2rem; }
+        a { color: var(--accent-green); text-decoration: none; border: 1px solid var(--accent-green); padding: 0.5rem 1rem; }
+        a:hover { background: var(--accent-green); color: var(--bg-primary); }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <h1>ERROR</h1>
+        <p><%= message %></p>
+        <a href="/">Go Home</a>
+    </div>
+</body>
+</html>

@@ -168,27 +168,38 @@ function seedBooks() {
 
 function seedChallenges() {
     const challenges = [
-        ['score-manipulation', 'Manipulate your score', 20, 'Injection', 'Change your score via API manipulation'],
-        ['admin-registration', 'Register as administrator', 30, 'Broken Access Control', 'Find a way to register with admin role'],
-        ['sql-injection-search', 'SQL Injection in Search', 40, 'Injection', 'Exploit SQL injection vulnerability in search'],
-        ['sql-injection-login', 'SQL Injection in Login', 40, 'Injection', 'Bypass authentication using SQL injection'],
-        ['stored-xss', 'Stored XSS in Reviews', 30, 'XSS', 'Execute JavaScript via book review'],
-        ['reflected-xss', 'Reflected XSS', 25, 'XSS', 'Execute JavaScript via search parameter'],
-        ['idor-profile', 'IDOR - Profile Edit', 20, 'Broken Access Control', 'Edit another user\'s profile'],
-        ['idor-order', 'IDOR - View Orders', 25, 'Broken Access Control', 'View another user\'s orders'],
-        ['weak-jwt', 'Weak JWT Secret', 35, 'Authentication', 'Crack the JWT secret key'],
-        ['ssrf', 'Server-Side Request Forgery', 40, 'SSRF', 'Access internal services via image URL'],
-        ['command-injection', 'Command Injection', 50, 'Injection', 'Execute system commands via admin panel'],
-        ['xxe', 'XML External Entity', 45, 'XXE', 'Exploit XXE vulnerability'],
-        ['admin-panel', 'Hidden Admin Panel', 15, 'Broken Access Control', 'Find and access the hidden admin panel'],
-        ['scoreboard', 'Access Scoreboard', 10, 'Broken Access Control', 'Find the scoreboard page'],
-        ['forgotten-backup', 'Forgotten Backup File', 20, 'Security Misconfiguration', 'Find exposed backup files']
+        { name: 'SQLi GET', description: 'SQL Injection in GET search', points: 20, category: 'Injection', hint: 'Check the search parameter in URL...' },
+        { name: 'SQLi POST', description: 'SQL Injection in POST search', points: 25, category: 'Injection', hint: 'The search form might send POST requests...' },
+        { name: 'NoSQLi MongoDB', description: 'NoSQL Injection (MongoDB-style)', points: 30, category: 'Injection', hint: 'Try the alternative login endpoint...' },
+        { name: 'Cmd Injection Linux', description: 'Command Injection (Linux)', points: 40, category: 'Injection', hint: 'The ping feature might be vulnerable...' },
+        { name: 'Cmd Injection Windows', description: 'Command Injection (Windows)', points: 40, category: 'Injection', hint: 'Windows commands work too...' },
+        { name: 'IDOR User Data', description: 'IDOR - Access other users data', points: 25, category: 'Access Control', hint: 'Can you access another users data by changing the ID?' },
+        { name: 'IDOR Orders', description: 'IDOR - View other users orders', points: 25, category: 'Access Control', hint: 'View all orders by manipulating user_id...' },
+        { name: 'Vertical RBAC', description: 'Vertical Privilege Escalation', points: 35, category: 'Access Control', hint: 'Escalate from user to admin...' },
+        { name: 'Horizontal RBAC', description: 'Horizontal Access Control', points: 30, category: 'Access Control', hint: 'Access another regular user data...' },
+        { name: 'Path Traversal', description: 'Path Traversal vulnerability', points: 30, category: 'Access Control', hint: 'The file parameter might allow directory traversal...' },
+        { name: 'Path Traversal 2', description: 'Path Traversal via download', points: 35, category: 'Access Control', hint: 'The download endpoint is also vulnerable...' },
+        { name: 'Rate Limit Bypass', description: 'Rate Limiting bypass', points: 20, category: 'Access Control', hint: 'Headers can help bypass rate limits...' },
+        { name: 'Host Header Attack', description: 'Host Header Injection', points: 25, category: 'Access Control', hint: 'Manipulate the Host header...' },
+        { name: 'GraphQL Introspection', description: 'GraphQL Schema Disclosure', points: 15, category: 'GraphQL', hint: 'Query the schema...' },
+        { name: 'GraphQL Query', description: 'GraphQL Data Extraction', points: 35, category: 'GraphQL', hint: 'Query all data via GraphQL...' },
+        { name: 'Missing Auth', description: 'Missing Function Level Access Control', points: 20, category: 'Access Control', hint: 'Some endpoints should require auth...' },
+        { name: 'Mass Assignment', description: 'Mass Assignment vulnerability', points: 30, category: 'Access Control', hint: 'Can you set admin role during registration?' },
+        { name: 'Weak JWT', description: 'Weak JWT Implementation', points: 35, category: 'Authentication', hint: 'The JWT secret might be guessable...' },
+        { name: 'Admin Shell', description: 'Command Injection via Admin', points: 50, category: 'Injection', hint: 'Admin shell access endpoint...' },
+        { name: 'SSRF', description: 'Server-Side Request Forgery', points: 40, category: 'Injection', hint: 'Webhook callback URL might be exploitable...' },
+        { name: 'Referrer Bypass', description: 'Referer-based access bypass', points: 20, category: 'Access Control', hint: 'Try spoofing the referer header...' },
+        { name: 'Cloud ACL', description: 'Cloud ACL Misconfiguration', points: 30, category: 'Access Control', hint: 'Cloud access control might be bypassable...' },
+        { name: 'Insecure Direct Object Ref', description: 'IDOR in profile', points: 25, category: 'Access Control', hint: 'Direct reference to user objects...' },
+        { name: 'Excessive Privileges', description: 'Excessive Privileges', points: 35, category: 'Access Control', hint: 'Admin endpoint accessible to users...' },
+        { name: 'Method Tampering', description: 'HTTP Method Tampering', points: 20, category: 'Access Control', hint: 'Try changing the HTTP method...' },
+        { name: 'Forced Browsing', description: 'Forced Browsing', points: 25, category: 'Access Control', hint: 'Direct access to hidden endpoints...' }
     ];
 
     const stmt = db.prepare(`INSERT INTO challenges (name, description, points, category, hint) VALUES (?, ?, ?, ?, ?)`);
     
     challenges.forEach(ch => {
-        stmt.run(ch);
+        stmt.run([ch.name, ch.description, ch.points, ch.category, ch.hint]);
     });
     
     stmt.finalize();

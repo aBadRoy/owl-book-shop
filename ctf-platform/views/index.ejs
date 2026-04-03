@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HACK_CTF // Vulnerability Hunting Ground</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-card: #1a1a2e;
+            --accent-green: #00ff41; --accent-red: #ff0040; --accent-yellow: #ffff00;
+            --accent-cyan: #00d4ff; --accent-purple: #bf00ff; --accent-orange: #ff6600;
+            --text-primary: #e0e0e0; --text-secondary: #808080; --border: #333;
+        }
+        body { font-family: 'JetBrains Mono', monospace; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px), linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px); background-size: 50px 50px; pointer-events: none; z-index: -1; }
+        .navbar { background: var(--bg-secondary); border-bottom: 2px solid var(--accent-green); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--accent-green); text-shadow: 0 0 10px var(--accent-green); }
+        .logo span { color: var(--accent-red); }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: var(--text-primary); text-decoration: none; padding: 0.5rem 1rem; border: 1px solid transparent; transition: all 0.3s; font-size: 0.9rem; text-transform: uppercase; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent-green); border-color: var(--accent-green); }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .hero { text-align: center; padding: 4rem 2rem; background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card)); border: 1px solid var(--border); margin-bottom: 3rem; position: relative; }
+        .hero::before { content: '[ CTF VULNERABILITY HUNTING GROUND ]'; position: absolute; top: 10px; left: 20px; font-size: 0.7rem; color: var(--accent-green); opacity: 0.5; }
+        .hero h1 { font-family: 'Orbitron', sans-serif; font-size: 3rem; background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem; }
+        .hero p { color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+        .stats { display: flex; justify-content: center; gap: 3rem; margin-top: 2rem; flex-wrap: wrap; }
+        .stat-box { background: var(--bg-primary); border: 1px solid var(--border); padding: 1.5rem 2rem; text-align: center; min-width: 150px; }
+        .stat-box .value { font-size: 2.5rem; font-weight: 700; color: var(--accent-green); text-shadow: 0 0 15px var(--accent-green); }
+        .stat-box .label { font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 2px; margin-top: 0.5rem; }
+        .section-title { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--accent-green); margin: 3rem 0 2rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent-green); display: flex; align-items: center; gap: 1rem; }
+        .section-title::before { content: '>'; color: var(--accent-red); }
+        .challenge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; }
+        .challenge-card { background: var(--bg-card); border: 1px solid var(--border); padding: 1.5rem; transition: all 0.3s; position: relative; }
+        .challenge-card:hover { border-color: var(--accent-green); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,255,65,0.1); }
+        .challenge-card.solved { border-color: var(--accent-green); background: linear-gradient(135deg, var(--bg-card), rgba(0,255,65,0.1)); }
+        .challenge-card.solved::after { content: '✓ SOLVED'; position: absolute; top: 10px; right: 10px; background: var(--accent-green); color: var(--bg-primary); padding: 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 700; }
+        .challenge-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .challenge-name { font-size: 1.1rem; font-weight: 700; color: var(--accent-cyan); }
+        .challenge-points { font-size: 1.2rem; font-weight: 700; color: var(--accent-yellow); text-shadow: 0 0 10px var(--accent-yellow); }
+        .challenge-category { display: inline-block; padding: 0.25rem 0.75rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; border: 1px solid; margin-bottom: 1rem; }
+        .challenge-category.injection { color: var(--accent-red); border-color: var(--accent-red); }
+        .challenge-category.access-control { color: var(--accent-orange); border-color: var(--accent-orange); }
+        .challenge-category.nosql { color: var(--accent-purple); border-color: var(--accent-purple); }
+        .challenge-description { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; }
+        .challenge-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .btn { padding: 0.5rem 1rem; border: 1px solid var(--accent-green); background: transparent; color: var(--accent-green); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; cursor: pointer; transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        .btn:hover { background: var(--accent-green); color: var(--bg-primary); box-shadow: 0 0 15px var(--accent-green); }
+        .btn-hint { border-color: var(--accent-yellow); color: var(--accent-yellow); }
+        .btn-hint:hover { background: var(--accent-yellow); color: var(--bg-primary); }
+        .difficulty-badge { display: inline-block; padding: 0.2rem 0.5rem; font-size: 0.7rem; border-radius: 3px; margin-right: 0.5rem; }
+        .difficulty-badge.easy { background: var(--accent-green); color: var(--bg-primary); }
+        .difficulty-badge.medium { background: var(--accent-yellow); color: var(--bg-primary); }
+        .difficulty-badge.hard { background: var(--accent-red); color: var(--bg-primary); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--bg-secondary); border: 2px solid var(--accent-green); padding: 2rem; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+        .modal-title { font-family: 'Orbitron', sans-serif; color: var(--accent-green); font-size: 1.2rem; }
+        .modal-close { background: none; border: none; color: var(--accent-red); font-size: 1.5rem; cursor: pointer; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; color: var(--accent-cyan); font-size: 0.85rem; margin-bottom: 0.5rem; text-transform: uppercase; }
+        .form-group input { width: 100%; padding: 0.75rem 1rem; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+        .form-group input:focus { outline: none; border-color: var(--accent-green); }
+        .btn-primary { background: var(--accent-green); color: var(--bg-primary); }
+        .alert { padding: 1rem; margin: 1rem 0; border: 1px solid; }
+        .alert.success { border-color: var(--accent-green); background: rgba(0,255,65,0.1); color: var(--accent-green); }
+        .alert.error { border-color: var(--accent-red); background: rgba(255,0,64,0.1); color: var(--accent-red); }
+        .alert.info { border-color: var(--accent-cyan); background: rgba(0,212,255,0.1); color: var(--accent-cyan); }
+        .hint-box { background: rgba(255,255,0,0.1); border: 1px solid var(--accent-yellow); padding: 1rem; margin: 0.5rem 0; }
+        .hint-box strong { color: var(--accent-yellow); }
+        footer { text-align: center; padding: 2rem; margin-top: 3rem; border-top: 1px solid var(--border); color: var(--text-secondary); }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0.5; } }
+        .blink { animation: blink 1s infinite; }
+        @media (max-width: 768px) { .nav-links { display: none; } .hero h1 { font-size: 2rem; } .challenge-grid { grid-template-columns: 1fr; } }
+        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: var(--bg-primary); } ::-webkit-scrollbar-thumb { background: var(--accent-green); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">HACK<span>_</span>CTF</div>
+        <ul class="nav-links">
+            <li><a href="/" class="active">HOME</a></li>
+            <li><a href="/challenges">CHALLENGES</a></li>
+            <li><a href="/scoreboard">SCOREBOARD</a></li>
+            <li><a href="/login">LOGIN</a></li>
+            <li><a href="/register">REGISTER</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>VULNERABILITY HUNTING CTF</h1>
+            <p>Find and exploit vulnerabilities in this intentionally vulnerable application. Learn security by attacking!</p>
+            <div class="stats">
+                <div class="stat-box"><div class="value">22</div><div class="label">Challenges</div></div>
+                <div class="stat-box"><div class="value" style="color: var(--accent-yellow);">3450</div><div class="label">Total Points</div></div>
+                <div class="stat-box"><div class="value" style="color: var(--accent-red);">CRITICAL</div><div class="label">Severity</div></div>
+            </div>
+        </div>
+
+        <h2 class="section-title">SQL INJECTION</h2>
+        <div class="challenge-grid">
+            <div class="challenge-card" id="card-sqli_get">
+                <div class="challenge-header"><span class="challenge-name">SQL Injection (GET)</span><span class="challenge-points">100 pts</span></div>
+                <span class="difficulty-badge easy">Easy</span> <span class="challenge-category injection">SQL Injection</span>
+                <p class="challenge-description">Find the SQL injection vulnerability in the search functionality. Extract the admin password hash.</p>
+                <div class="challenge-actions">
+                    <button class="btn" onclick="openChallenge('sqli_get')">START</button>
+                    <button class="btn btn-hint" onclick="showHints('sqli_get')">HINTS</button>
+                </div>
+            </div>
+            <div class="challenge-card" id="card-sqli_post">
+                <div class="challenge-header"><span class="challenge-name">SQL Injection (POST)</span><span class="challenge-points">100 pts</span></div>
+                <span class="difficulty-badge easy">Easy</span> <span class="challenge-category injection">SQL Injection</span>
+                <p class="challenge-description">The login form is vulnerable. Bypass authentication to get the flag.</p>
+                <div class="challenge-actions">
+                    <button class="btn" onclick="openChallenge('sqli_post')">START</button>
+                    <button class="btn btn-hint" onclick="showHints('sqli_post')">HINTS</button>
+                </div>
+            </div>
+            <div class="challenge-card" id="card-nosql_mongo">
+                <div class="challenge-header"><span class="challenge-name">NoSQL Injection (MongoDB)</span><span class="challenge-points">200 pts</span></div>
+                <span class="difficulty-badge medium">Medium</span> <span class="challenge-category nosql">NoSQL</span>
+                <p class="challenge-description">The MongoDB login endpoint is vulnerable to NoSQL injection.</p>
+                <div class="challenge-actions">
+                    <button class="btn" onclick="openChallenge('nosql_mongo')">START</button>
+                    <button class="btn btn-hint" onclick="showHints('nosql_mongo')">HINTS</button>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">COMMAND INJECTION</h2>
+        <div class="challenge-grid">
+            <div class="challenge-card" id="card-cmd_linux">
+                <div class="challenge-header"><span class="challenge-name">Command Injection (Linux)</span><span class="challenge-points">300 pts</span></div>
+                <span class="difficulty-badge hard">Hard</span> <span class="challenge-category injection">Command Injection</span>
+                <p class="challenge-description">Execute commands on the Linux server via command injection.</p>
+                <div class="challenge-actions">
+                    <button class="btn" onclick="openChallenge('cmd_linux')">START</button>
+                    <button class="btn btn-hint" onclick="showHints('cmd_linux')">HINTS</button>
+                </div>
+            </div>
+            <div class="challenge-card" id="card-cmd_windows">
+                <div class="challenge-header"><span class="challenge-name">Command Injection (Windows)</span><span class="challenge-points">300 pts</span></div>
+                <span class="difficulty-badge hard">Hard</span> <span class="challenge-category injection">Command Injection</span>
+                <p class="challenge-description">Execute commands on the Windows server via command injection.</p>
+                <div class="challenge-actions">
+                    <button class="btn" onclick="openChallenge('cmd_windows')">START</button>
+                    <button class="btn btn-hint" onclick="showHints('cmd_windows')">HINTS</button>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">ACCESS CONTROL VULNERABILITIES</h2>
+        <div class="challenge-grid">
+            <div class="challenge-card" id="card-idor_users"><div class="challenge-header"><span class="challenge-name">IDOR - User Data</span><span class="challenge-points">150 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">IDOR</span><p class="challenge-description">View other users' profiles by changing the ID parameter.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('idor_users')">START</button><button class="btn btn-hint" onclick="showHints('idor_users')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-idor_orders"><div class="challenge-header"><span class="challenge-name">IDOR - Order Data</span><span class="challenge-points">150 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">IDOR</span><p class="challenge-description">Access orders without proper authorization checks.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('idor_orders')">START</button><button class="btn btn-hint" onclick="showHints('idor_orders')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-rbac_vertical"><div class="challenge-header"><span class="challenge-name">Vertical RBAC</span><span class="challenge-points">200 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">RBAC</span><p class="challenge-description">Register as admin by exploiting mass assignment in registration.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('rbac_vertical')">START</button><button class="btn btn-hint" onclick="showHints('rbac_vertical')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-rbac_horizontal"><div class="challenge-header"><span class="challenge-name">Horizontal RBAC</span><span class="challenge-points">150 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">RBAC</span><p class="challenge-description">Modify other users' data by changing userId in profile update.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('rbac_horizontal')">START</button><button class="btn btn-hint" onclick="showHints('rbac_horizontal')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-mass_assignment"><div class="challenge-header"><span class="challenge-name">Mass Assignment</span><span class="challenge-points">200 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">RBAC</span><p class="challenge-description">Profile update accepts arbitrary fields like role and score.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('mass_assignment')">START</button><button class="btn btn-hint" onclick="showHints('mass_assignment')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-missing_authz"><div class="challenge-header"><span class="challenge-name">Missing Authorization</span><span class="challenge-points">200 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">AUTHZ</span><p class="challenge-description">Admin endpoints missing authentication checks.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('missing_authz')">START</button><button class="btn btn-hint" onclick="showHints('missing_authz')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-header_bypass"><div class="challenge-header"><span class="challenge-name">Header Bypass (X-Original-URL)</span><span class="challenge-points">200 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">HEADER</span><p class="challenge-description">Bypass access control using X-Original-URL header.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('header_bypass')">START</button><button class="btn btn-hint" onclick="showHints('header_bypass')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-method_tamper"><div class="challenge-header"><span class="challenge-name">HTTP Method Tampering</span><span class="challenge-points">150 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">METHOD</span><p class="challenge-description">Use GET instead of DELETE to bypass restrictions.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('method_tamper')">START</button><button class="btn btn-hint" onclick="showHints('method_tamper')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-forced_browse"><div class="challenge-header"><span class="challenge-name">Forced Browsing</span><span class="challenge-points">150 pts</span></div><span class="difficulty-badge easy">Easy</span> <span class="challenge-category access-control">BROWSE</span><p class="challenge-description">Access hidden admin URLs directly.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('forced_browse')">START</button><button class="btn btn-hint" onclick="showHints('forced_browse')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-path_traversal"><div class="challenge-header"><span class="challenge-name">Path Traversal</span><span class="challenge-points">200 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">PATH</span><p class="challenge-description">Read sensitive files using directory traversal.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('path_traversal')">START</button><button class="btn btn-hint" onclick="showHints('path_traversal')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-graphql_vuln"><div class="challenge-header"><span class="challenge-name">GraphQL IDOR & Introspection</span><span class="challenge-points">250 pts</span></div><span class="difficulty-badge hard">Hard</span> <span class="challenge-category access-control">GRAPHQL</span><p class="challenge-description">GraphQL introspection enabled. Query other users' data.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('graphql_vuln')">START</button><button class="btn btn-hint" onclick="showHints('graphql_vuln')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-cloud_acl"><div class="challenge-header"><span class="challenge-name">Cloud ACL Misconfiguration</span><span class="challenge-points">300 pts</span></div><span class="difficulty-badge hard">Hard</span> <span class="challenge-category access-control">CLOUD</span><p class="challenge-description">Access AWS metadata endpoint via SSRF.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('cloud_acl')">START</button><button class="btn btn-hint" onclick="showHints('cloud_acl')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-excessive_privs"><div class="challenge-header"><span class="challenge-name">Excessive Privileges</span><span class="challenge-points">250 pts</span></div><span class="difficulty-badge hard">Hard</span> <span class="challenge-category access-control">PRIV</span><p class="challenge-description">Execute admin functions as regular user.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('excessive_privs')">START</button><button class="btn btn-hint" onclick="showHints('excessive_privs')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-referrer_injection"><div class="challenge-header"><span class="challenge-name">Referrer Header Injection</span><span class="challenge-points">150 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">HEADER</span><p class="challenge-description">Forge Referer header to bypass access controls.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('referrer_injection')">START</button><button class="btn btn-hint" onclick="showHints('referrer_injection')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-host_header"><div class="challenge-header"><span class="challenge-name">Host Header Attack</span><span class="challenge-points">150 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">HEADER</span><p class="challenge-description">Manipulate Host header to poison cache or redirect.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('host_header')">START</button><button class="btn btn-hint" onclick="showHints('host_header')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-rate_limit"><div class="challenge-header"><span class="challenge-name">API Rate Limit Bypass</span><span class="challenge-points">100 pts</span></div><span class="difficulty-badge easy">Easy</span> <span class="challenge-category access-control">RATE</span><p class="challenge-description">Bypass rate limiting using proxy headers.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('rate_limit')">START</button><button class="btn btn-hint" onclick="showHints('rate_limit')">HINTS</button></div></div>
+            <div class="challenge-card" id="card-sensitive_data"><div class="challenge-header"><span class="challenge-name">Sensitive Data Exposure</span><span class="challenge-points">200 pts</span></div><span class="difficulty-badge medium">Medium</span> <span class="challenge-category access-control">DATA</span><p class="challenge-description">Find hardcoded tokens and API keys.</p><div class="challenge-actions"><button class="btn" onclick="openChallenge('Sensitive_data')">START</button><button class="btn btn-hint" onclick="showHints('Sensitive_data')">HINTS</button></div></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>HACK_CTF // Vulnerability Hunting Ground v1.0</p>
+        <p class="blink">[ EDUCATIONAL USE ONLY ]</p>
+    </footer>
+
+    <!-- Challenge Modal -->
+    <div class="modal" id="challenge-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title" id="modal-title">Challenge</span>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-body">
+                <div id="challenge-info"></div>
+                <div class="form-group" style="margin-top: 1.5rem;"><label>SUBMIT FLAG</label><input type="text" id="flag-input" placeholder="CTF{...}"></div>
+                <button class="btn btn-primary" onclick="submitFlag()">SUBMIT</button>
+                <div id="submit-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hints Modal -->
+    <div class="modal" id="hints-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">HINTS (Cost: 10 pts each)</span>
+                <button class="modal-close" onclick="closeHintsModal()">&times;</button>
+            </div>
+            <div id="hints-content">
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">Hints reveal more information but cost points!</p>
+                <button class="btn btn-hint" onclick="getHint(1)">HINT 1 (-10 pts)</button>
+                <button class="btn btn-hint" onclick="getHint(2)">HINT 2 (-20 pts)</button>
+                <button class="btn btn-hint" onclick="getHint(3)">HINT 3 (-30 pts)</button>
+                <div id="hint-display"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentChallenge = null;
+        const challenges = <%- JSON.stringify(challenges) %>;
+        
+        function openChallenge(id) {
+            currentChallenge = id;
+            const c = challenges[id];
+            if (!c) { alert('Challenge not found!'); return; }
+            document.getElementById('modal-title').textContent = c.name;
+            document.getElementById('challenge-info').innerHTML = `<div class="alert info"><strong>Description:</strong><br>${c.description}</div>`;
+            document.getElementById('flag-input').value = '';
+            document.getElementById('submit-result').innerHTML = '';
+            document.getElementById('challenge-modal').classList.add('active');
+        }
+        function closeModal() { document.getElementById('challenge-modal').classList.remove('active'); }
+        function showHints(id) { currentChallenge = id; document.getElementById('hint-display').innerHTML = ''; document.getElementById('hints-modal').classList.add('active'); }
+        function closeHintsModal() { document.getElementById('hints-modal').classList.remove('active'); }
+        
+        async function getHint(level) {
+            try {
+                const res = await fetch(`/hints/${currentChallenge}?level=${level}`);
+                const data = await res.json();
+                if (data.hint) document.getElementById('hint-display').innerHTML += `<div class="hint-box"><strong>Hint ${level}:</strong> ${data.hint} <br><small>(Cost: ${data.cost} points)</small></div>`;
+            } catch (err) { console.error(err); }
+        }
+        
+        async function submitFlag() {
+            const flag = document.getElementById('flag-input').value.trim();
+            if (!flag) return;
+            try {
+                const res = await fetch(`/submit/${currentChallenge}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ flag }) });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('submit-result').innerHTML = `<div class="alert success"><strong>CORRECT!</strong> ${data.message}<br>Points: +${data.points}<br>Total: ${data.totalPoints}</div>`;
+                    document.getElementById(`card-${currentChallenge}`)?.classList.add('solved');
+                } else {
+                    document.getElementById('submit-result').innerHTML = `<div class="alert error"><strong>INCORRECT!</strong> ${data.message}</div>`;
+                }
+            } catch (err) { console.error(err); }
+        }
+        
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeHintsModal(); } });
+    </script>
+</body>
+</html>

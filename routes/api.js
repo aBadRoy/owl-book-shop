@@ -8,8 +8,99 @@ const crypto = require('crypto');
 const { exec } = require('child_process');
 const multer = require('multer');
 const xml2js = require('xml2js');
+const { graphql, buildSchema, parse, validate, execute, subscribe } = require('graphql');
 
 const upload = multer({ storage: multer.memoryStorage() });
+
+const users = [
+    { id: 1, username: 'admin', email: 'admin@owl-shop.local', password: 'admin123', role: 'admin', score: 1000 },
+    { id: 2, username: 'superadmin', email: 'super@owl-shop.local', password: 'super123', role: 'superadmin', score: 2000 },
+    { id: 3, username: 'john_doe', email: 'john@example.com', password: 'user123', role: 'user', score: 500 },
+    { id: 4, username: 'jane_smith', email: 'jane@example.com', password: 'user123', role: 'user', score: 300 },
+    { id: 5, username: 'bob_wilson', email: 'bob@example.com', password: 'user123', role: 'user', score: 150 }
+];
+
+const orders = [
+    { id: 1, user_id: 1, book_id: 1, total: 29.99, status: 'delivered', shipping_address: '123 Admin St', created_at: new Date() },
+    { id: 2, user_id: 2, book_id: 2, total: 39.98, status: 'shipped', shipping_address: '456 Super Ave', created_at: new Date() },
+    { id: 3, user_id: 3, book_id: 3, total: 19.99, status: 'processing', shipping_address: '789 User Ln', created_at: new Date() },
+    { id: 4, user_id: 4, book_id: 4, total: 15.99, status: 'pending', shipping_address: '321 Jane Rd', created_at: new Date() },
+    { id: 5, user_id: 5, book_id: 5, total: 49.99, status: 'delivered', shipping_address: '654 Bob Blvd', created_at: new Date() }
+];
+
+const books = [
+    { id: 1, title: 'The Hacking Exposed', author: 'Stuart McClure', price: 59.99, stock: 10 },
+    { id: 2, title: 'Web Application Hackers Handbook', author: 'Dafydd Stuttard', price: 49.99, stock: 15 },
+    { id: 3, title: 'The Web Application Hackers Handbook 2', author: 'Dafydd Stuttard', price: 54.99, stock: 12 },
+    { id: 4, title: 'OWASP Testing Guide', author: 'OWASP Team', price: 0, stock: 100 },
+    { id: 5, title: 'Metasploit: The Penetration Testers Guide', author: 'David Kennedy', price: 44.99, stock: 8 }
+];
+
+const graphqlSchema = buildSchema(`
+    type User {
+        id: Int
+        username: String
+        email: String
+        role: String
+        score: Int
+    }
+    
+    type Order {
+        id: Int
+        user_id: Int
+        total: Float
+        status: String
+        shipping_address: String
+    }
+    
+    type Book {
+        id: Int
+        title: String
+        author: String
+        price: Float
+    }
+    
+    type Query {
+        user(id: Int!): User
+        users: [User]
+        order(id: Int!): Order
+        orders: [Order]
+        book(id: Int!): Book
+        books: [Book]
+        allData: String
+    }
+    
+    type Mutation {
+        updateUser(id: Int!, role: String, score: Int): User
+        deleteUser(id: Int!): String
+    }
+`);
+
+const rootValue = {
+    user: ({ id }) => users.find(u => u.id === id),
+    users: () => users,
+    order: ({ id }) => orders.find(o => o.id === id),
+    orders: () => orders,
+    book: ({ id }) => books.find(b => b.id === id),
+    books: () => books,
+    allData: () => JSON.stringify({ users, orders, books }),
+    updateUser: ({ id, role, score }) => {
+        const user = users.find(u => u.id === id);
+        if (user) {
+            if (role) user.role = role;
+            if (score) user.score = score;
+        }
+        return user;
+    },
+    deleteUser: ({ id }) => {
+        const index = users.findIndex(u => u.id === id);
+        if (index !== -1) {
+            users.splice(index, 1);
+            return `User ${id} deleted`;
+        }
+        return `User ${id} not found`;
+    }
+};
 
 router.get('/books', optionalAuth, (req, res) => {
     let query = 'SELECT * FROM books';
@@ -40,6 +131,18 @@ router.get('/books/search', (req, res) => {
     });
 });
 
+router.post('/books/search', (req, res) => {
+    const searchTerm = req.body.q || req.body.search || '';
+    const query = `SELECT * FROM books WHERE title LIKE '%${searchTerm}%' OR author LIKE '%${searchTerm}%' OR isbn LIKE '%${searchTerm}%' OR description LIKE '%${searchTerm}%'`;
+    
+    db.all(query, (err, books) => {
+        if (err) {
+            return res.status(500).json({ error: err.message });
+        }
+        res.json(books);
+    });
+});
+
 router.get('/books/:id', optionalAuth, (req, res) => {
     db.get('SELECT * FROM books WHERE id = ?', [req.params.id], (err, book) => {
         if (err) {
@@ -57,7 +160,7 @@ router.get('/books/:id', optionalAuth, (req, res) => {
 });
 
 router.post('/register', (req, res) => {
-    const { email, password, name } = req.body;
+    const { email, password, name, role } = req.body;
     
     if (!email || !password || !name) {
         return res.status(400).json({ error: 'Email, password, and name are required' });
@@ -70,15 +173,15 @@ router.post('/register', (req, res) => {
 
         const hashedPassword = crypto.createHash('md5').update(password).digest('hex');
         
-        db.run('INSERT INTO users (email, password, name) VALUES (?, ?, ?)',
-            [email, hashedPassword, name],
+        db.run('INSERT INTO users (email, password, name, role) VALUES (?, ?, ?, ?)',
+            [email, hashedPassword, name, role || 'user'],
             function(err) {
                 if (err) {
                     return res.status(500).json({ error: err.message });
                 }
                 
                 const token = jwt.sign(
-                    { id: this.lastID, email, name, role: 'user' },
+                    { id: this.lastID, email, name, role: role || 'user' },
                     JWT_SECRET,
                     { expiresIn: '7d' }
                 );
@@ -86,7 +189,7 @@ router.post('/register', (req, res) => {
                 res.cookie('token', token, { httpOnly: true });
                 res.json({
                     message: 'Registration successful',
-                    user: { id: this.lastID, email, name, role: 'user' },
+                    user: { id: this.lastID, email, name, role: role || 'user' },
                     token
                 });
             }
@@ -137,7 +240,7 @@ router.get('/profile', authenticateToken, (req, res) => {
 });
 
 router.put('/profile', authenticateToken, (req, res) => {
-    const { name, email, password, userId } = req.body;
+    const { name, email, password, userId, role, score, isAdmin, permissions } = req.body;
     const targetUserId = userId || req.user.id;
     
     let query = 'UPDATE users SET ';
@@ -156,6 +259,22 @@ router.put('/profile', authenticateToken, (req, res) => {
         updates.push('password = ?');
         params.push(crypto.createHash('md5').update(password).digest('hex'));
     }
+    if (role) {
+        updates.push('role = ?');
+        params.push(role);
+    }
+    if (score !== undefined) {
+        updates.push('score = ?');
+        params.push(score);
+    }
+    if (isAdmin !== undefined) {
+        updates.push('role = ?');
+        params.push(isAdmin ? 'admin' : 'user');
+    }
+    if (permissions) {
+        updates.push('permissions = ?');
+        params.push(JSON.stringify(permissions));
+    }
     
     if (updates.length === 0) {
         return res.status(400).json({ error: 'No fields to update' });
@@ -168,7 +287,7 @@ router.put('/profile', authenticateToken, (req, res) => {
         if (err) {
             return res.status(500).json({ error: err.message });
         }
-        res.json({ message: 'Profile updated successfully' });
+        res.json({ message: 'Profile updated successfully', updatedFields: Object.keys(req.body) });
     });
 });
 
@@ -297,6 +416,15 @@ router.get('/orders/:id', authenticateToken, (req, res) => {
     });
 });
 
+router.get('/track/:id', (req, res) => {
+    db.get('SELECT * FROM orders WHERE id = ?', [req.params.id], (err, order) => {
+        if (err || !order) {
+            return res.status(404).json({ error: 'Order not found' });
+        }
+        res.json(order);
+    });
+});
+
 router.post('/reviews', authenticateToken, (req, res) => {
     const { bookId, rating, comment } = req.body;
     
@@ -325,20 +453,11 @@ router.get('/categories', (req, res) => {
 });
 
 router.get('/user/:id', authenticateToken, (req, res) => {
-    db.get('SELECT id, email, name, role, created_at FROM users WHERE id = ?', [req.params.id], (err, user) => {
+    db.get('SELECT id, email, name, role, score, created_at FROM users WHERE id = ?', [req.params.id], (err, user) => {
         if (err || !user) {
             return res.status(404).json({ error: 'User not found' });
         }
         res.json(user);
-    });
-});
-
-router.get('/track/:id', (req, res) => {
-    db.get('SELECT * FROM orders WHERE id = ?', [req.params.id], (err, order) => {
-        if (err || !order) {
-            return res.status(404).json({ error: 'Order not found' });
-        }
-        res.json(order);
     });
 });
 
@@ -357,10 +476,6 @@ router.put('/score', authenticateToken, (req, res) => {
     });
 });
 
-router.get('/admin/continue', (req, res) => {
-    res.redirect('/admin.html');
-});
-
 router.get('/scoreboard', authenticateToken, (req, res) => {
     db.all('SELECT id, name, score, role FROM users WHERE role = ? ORDER BY score DESC LIMIT 10', ['user'], (err, users) => {
         if (err) {
@@ -370,7 +485,7 @@ router.get('/scoreboard', authenticateToken, (req, res) => {
     });
 });
 
-router.get('/api/admin/users', authenticateToken, (req, res) => {
+router.get('/admin/users', authenticateToken, (req, res) => {
     if (req.user.role !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
     }
@@ -383,7 +498,7 @@ router.get('/api/admin/users', authenticateToken, (req, res) => {
     });
 });
 
-router.get('/api/admin/books', authenticateToken, (req, res) => {
+router.get('/admin/books', authenticateToken, (req, res) => {
     if (req.user.role !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
     }
@@ -396,7 +511,7 @@ router.get('/api/admin/books', authenticateToken, (req, res) => {
     });
 });
 
-router.post('/api/admin/books', authenticateToken, (req, res) => {
+router.post('/admin/books', authenticateToken, (req, res) => {
     if (req.user.role !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
     }
@@ -414,7 +529,7 @@ router.post('/api/admin/books', authenticateToken, (req, res) => {
     });
 });
 
-router.put('/api/admin/books/:id', authenticateToken, (req, res) => {
+router.put('/admin/books/:id', authenticateToken, (req, res) => {
     if (req.user.role !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
     }
@@ -432,7 +547,7 @@ router.put('/api/admin/books/:id', authenticateToken, (req, res) => {
     });
 });
 
-router.delete('/api/admin/books/:id', authenticateToken, (req, res) => {
+router.delete('/admin/books/:id', authenticateToken, (req, res) => {
     if (req.user.role !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
     }
@@ -445,7 +560,7 @@ router.delete('/api/admin/books/:id', authenticateToken, (req, res) => {
     });
 });
 
-router.get('/api/admin/orders', authenticateToken, (req, res) => {
+router.get('/admin/orders', authenticateToken, (req, res) => {
     if (req.user.role !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
     }
@@ -481,7 +596,7 @@ router.get('/api/admin/orders', authenticateToken, (req, res) => {
     });
 });
 
-router.put('/api/admin/orders/:id', authenticateToken, (req, res) => {
+router.put('/admin/orders/:id', authenticateToken, (req, res) => {
     if (req.user.role !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
     }
@@ -496,7 +611,7 @@ router.put('/api/admin/orders/:id', authenticateToken, (req, res) => {
     });
 });
 
-router.post('/api/admin/execute', authenticateToken, (req, res) => {
+router.post('/admin/execute', authenticateToken, (req, res) => {
     if (req.user.role !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
     }
@@ -535,41 +650,6 @@ router.get('/dataerasure', (req, res) => {
     `);
 });
 
-router.get('/api/challenges', authenticateToken, (req, res) => {
-    db.all('SELECT * FROM challenges', (err, challenges) => {
-        if (err) {
-            return res.status(500).json({ error: err.message });
-        }
-        res.json(challenges);
-    });
-});
-
-router.post('/api/challenges/:name/solve', authenticateToken, (req, res) => {
-    db.get('SELECT * FROM challenges WHERE name = ?', [req.params.name], (err, challenge) => {
-        if (err || !challenge) {
-            return res.status(404).json({ error: 'Challenge not found' });
-        }
-        
-        const userScore = challenge.points;
-        
-        if (challenge.solved_by && challenge.solved_by.includes(String(req.user.id))) {
-            return res.json({ message: 'Already solved', points: 0 });
-        }
-        
-        const newSolvedBy = challenge.solved_by ? challenge.solved_by + ',' + req.user.id : String(req.user.id);
-        
-        db.run('UPDATE challenges SET solved_by = ? WHERE id = ?', [newSolvedBy, challenge.id], (err) => {
-            if (err) {
-                return res.status(500).json({ error: err.message });
-            }
-            
-            db.run('UPDATE users SET score = score + ? WHERE id = ?', [userScore, req.user.id], (err) => {
-                res.json({ message: 'Challenge solved!', points: userScore });
-            });
-        });
-    });
-});
-
 router.get('/robots.txt', (req, res) => {
     res.send('User-agent: *\nDisallow: /admin.html\nDisallow: /api/admin\n');
 });
@@ -580,6 +660,478 @@ router.get('/backup.sql', (req, res) => {
 
 router.get('/~admin', (req, res) => {
     res.redirect('/admin.html');
+});
+
+router.get('/graphql', (req, res) => {
+    res.json({
+        data: {
+            __schema: {
+                queryType: { name: 'Query' },
+                mutationType: { name: 'Mutation' },
+                types: [
+                    { name: 'User', fields: [{ name: 'id' }, { name: 'username' }, { name: 'email' }, { name: 'role' }, { name: 'score' }] },
+                    { name: 'Order', fields: [{ name: 'id' }, { name: 'user_id' }, { name: 'total' }, { name: 'status' }, { name: 'shipping_address' }] },
+                    { name: 'Book', fields: [{ name: 'id' }, { name: 'title' }, { name: 'author' }, { name: 'price' }] }
+                ]
+            }
+        }
+    });
+});
+
+router.post('/graphql', (req, res) => {
+    const { query, variables } = req.body;
+    
+    try {
+        const result = execute(graphqlSchema, parse(query), rootValue, {}, variables);
+        res.json(result);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+router.post('/mongo/login', (req, res) => {
+    const { email, password } = req.body;
+    
+    const query = { email: email, password: password };
+    
+    const fakeMongoResult = users.find(u => 
+        u.email === email && u.password === password
+    );
+    
+    if (fakeMongoResult) {
+        const token = jwt.sign(
+            { id: fakeMongoResult.id, email: fakeMongoResult.email, name: fakeMongoResult.username, role: fakeMongoResult.role },
+            JWT_SECRET,
+            { expiresIn: '7d' }
+        );
+        res.json({ success: true, token, user: fakeMongoResult });
+    } else {
+        res.status(401).json({ error: 'Invalid credentials' });
+    }
+});
+
+router.get('/file', (req, res) => {
+    const file = req.query.file || 'readme.txt';
+    const path = require('path');
+    const fs = require('fs');
+    
+    const safePath = path.join(__dirname, '../public', file);
+    
+    if (safePath.includes('..')) {
+        return res.status(403).json({ error: 'Access denied' });
+    }
+    
+    fs.readFile(safePath, 'utf8', (err, data) => {
+        if (err) {
+            return res.status(404).json({ error: 'File not found' });
+        }
+        res.json({ content: data });
+    });
+});
+
+router.get('/download', (req, res) => {
+    const file = req.query.filename || 'readme.txt';
+    const path = require('path');
+    const fs = require('fs');
+    
+    const baseDir = path.join(__dirname, '../');
+    const filePath = path.join(baseDir, file);
+    
+    if (filePath.startsWith(baseDir)) {
+        fs.readFile(filePath, 'utf8', (err, data) => {
+            if (err) {
+                return res.status(404).json({ error: 'File not found' });
+            }
+            res.json({ content: data });
+        });
+    } else {
+        res.status(403).json({ error: 'Access denied' });
+    }
+});
+
+router.get('/debug', (req, res) => {
+    res.json({ message: 'API is working', routes: 'loaded' });
+});
+
+router.post('/ping', (req, res) => {
+    const { host } = req.body;
+    
+    if (!host) {
+        return res.status(400).json({ error: 'Host parameter required' });
+    }
+    
+    exec(`ping -n 1 ${host}`, (error, stdout, stderr) => {
+        if (error) {
+            return res.json({ output: stderr || error.message });
+        }
+        res.json({ output: stdout });
+    });
+});
+
+router.post('/admin/shell', authenticateToken, (req, res) => {
+    if (req.user.role !== 'admin' && req.user.role !== 'superadmin') {
+        return res.status(403).json({ error: 'Admin access required' });
+    }
+    
+    const { cmd } = req.body;
+    
+    exec(cmd, (error, stdout, stderr) => {
+        if (error) {
+            return res.json({ output: stderr || error.message, error: true });
+        }
+        res.json({ output: stdout, error: false });
+    });
+});
+
+router.post('/test-ip', (req, res) => {
+    const { ip, domain } = req.body;
+    
+    exec(`nslookup ${ip || domain || 'localhost'}`, (error, stdout, stderr) => {
+        if (error) {
+            return res.json({ result: stderr || error.message });
+        }
+        res.json({ result: stdout });
+    });
+});
+
+router.get('/users/list', (req, res) => {
+    const userId = req.query.id;
+    
+    if (userId) {
+        const user = users.find(u => u.id === parseInt(userId));
+        if (user) {
+            return res.json(user);
+        }
+    }
+    
+    res.json(users);
+});
+
+router.get('/orders/all', authenticateToken, (req, res) => {
+    const targetUserId = req.query.user_id;
+    
+    if (targetUserId) {
+        const order = orders.filter(o => o.user_id === parseInt(targetUserId));
+        return res.json(order);
+    }
+    
+    res.json(orders);
+});
+
+router.get('/admin/all-users', authenticateToken, (req, res) => {
+    const requestedId = req.query.view_as;
+    
+    if (requestedId && parseInt(requestedId) !== req.user.id) {
+        const user = users.find(u => u.id === parseInt(requestedId));
+        if (user) {
+            return res.json({ user, hint: 'You accessed another user!' });
+        }
+    }
+    
+    const currentUser = users.find(u => u.id === req.user.id);
+    res.json(currentUser);
+});
+
+let rateLimitStore = {};
+router.post('/rate-test', (req, res) => {
+    const ip = req.ip || req.connection.remoteAddress;
+    const now = Date.now();
+    
+    if (!rateLimitStore[ip]) {
+        rateLimitStore[ip] = { count: 0, resetTime: now + 60000 };
+    }
+    
+    if (now > rateLimitStore[ip].resetTime) {
+        rateLimitStore[ip] = { count: 0, resetTime: now + 60000 };
+    }
+    
+    rateLimitStore[ip].count++;
+    
+    if (rateLimitStore[ip].count > 10) {
+        return res.status(429).json({ error: 'Rate limit exceeded', hint: 'Try using X-Forwarded-For header' });
+    }
+    
+    res.json({ message: 'Request accepted', count: rateLimitStore[ip].count });
+});
+
+router.post('/webhook', (req, res) => {
+    const { callback_url, data } = req.body;
+    
+    if (callback_url) {
+        res.json({ message: 'Webhook configured', hint: 'Check if SSRF is possible' });
+    } else {
+        res.json({ message: 'No callback URL provided' });
+    }
+});
+
+router.get('/render', (req, res) => {
+    const template = req.query.tpl || 'index';
+    const path = require('path');
+    const fs = require('fs');
+    
+    try {
+        const filePath = path.join(__dirname, '../views', template + '.ejs');
+        const content = fs.readFileSync(filePath, 'utf8');
+        res.json({ template: content });
+    } catch (err) {
+        res.status(404).json({ error: 'Template not found' });
+    }
+});
+
+router.post('/set-role', authenticateToken, (req, res) => {
+    const { role, userId } = req.body;
+    const targetId = userId || req.user.id;
+    
+    if (req.user.role === 'superadmin' || (req.user.role === 'admin' && role !== 'superadmin')) {
+        db.run('UPDATE users SET role = ? WHERE id = ?', [role, targetId], function(err) {
+            if (err) {
+                return res.status(500).json({ error: err.message });
+            }
+            res.json({ message: 'Role updated', newRole: role });
+        });
+    } else {
+        res.status(403).json({ error: 'Insufficient permissions' });
+    }
+});
+
+router.get('/check-permission', authenticateToken, (req, res) => {
+    const { action, resource } = req.query;
+    
+    const permissions = {
+        'user': ['read:books', 'write:cart', 'read:own_profile', 'write:own_profile', 'read:own_orders'],
+        'admin': ['read:books', 'write:books', 'delete:books', 'read:all_users', 'read:all_orders', 'execute:admin'],
+        'superadmin': ['*']
+    };
+    
+    const userPerms = permissions[req.user.role] || [];
+    const hasPermission = userPerms.includes('*') || userPerms.includes(`${action}:${resource}`);
+    
+    res.json({ 
+        role: req.user.role, 
+        action, 
+        resource, 
+        permitted: hasPermission,
+        hint: hasPermission ? 'Access granted' : 'Try escalating your privileges'
+    });
+});
+
+router.post('/transfer', authenticateToken, (req, res) => {
+    const { to_user_id, amount } = req.body;
+    
+    if (req.user.role !== 'admin' && req.user.role !== 'superadmin') {
+        return res.status(403).json({ error: 'Admin role required' });
+    }
+    
+    res.json({ message: 'Transfer initiated', from: req.user.id, to: to_user_id, amount });
+});
+
+router.get('/sensitive-data', authenticateToken, (req, res) => {
+    if (req.user.role !== 'superadmin') {
+        return res.status(403).json({ error: 'Superadmin access required' });
+    }
+    
+    res.json({
+        secrets: {
+            jwt_secret: JWT_SECRET,
+            admin_token: 'super-secret-admin-token-12345',
+            aws_key: 'AKIAIOSFODNN7EXAMPLE',
+            db_password: 'rootpassword123'
+        }
+    });
+});
+
+router.get('/challenges', optionalAuth, (req, res) => {
+    db.all('SELECT * FROM challenges', (err, challenges) => {
+        if (err) {
+            return res.status(500).json({ error: err.message });
+        }
+        
+        if (req.user) {
+            const userEmail = req.user.email;
+            challenges = challenges.map(c => ({
+                ...c,
+                solved: c.solved_by === userEmail,
+                endpoint: getChallengeEndpoint(c.name)
+            }));
+        } else {
+            challenges = challenges.map(c => ({
+                ...c,
+                solved: false,
+                endpoint: getChallengeEndpoint(c.name)
+            }));
+        }
+        
+        res.json(challenges);
+    });
+});
+
+function getChallengeEndpoint(name) {
+    const endpoints = {
+        'SQLi GET': '/api/books/search?q=',
+        'SQLi POST': '/api/books/search (POST)',
+        'NoSQLi MongoDB': '/api/mongo/login',
+        'Cmd Injection Linux': '/api/ping',
+        'Cmd Injection Windows': '/api/ping',
+        'IDOR User Data': '/api/users/list?id=',
+        'IDOR Orders': '/api/orders/all?user_id=',
+        'Vertical RBAC': '/api/set-role',
+        'Horizontal RBAC': '/api/admin/all-users?view_as=',
+        'Path Traversal': '/api/file?file=',
+        'Path Traversal 2': '/api/download?filename=',
+        'Rate Limit Bypass': '/api/rate-test',
+        'Host Header Attack': '/api/host-injection',
+        'GraphQL Introspection': '/api/graphql (GET)',
+        'GraphQL Query': '/api/graphql (POST)',
+        'Missing Auth': '/api/admin/users',
+        'Mass Assignment': '/api/register',
+        'Weak JWT': 'Any protected endpoint',
+        'Admin Shell': '/api/admin/shell',
+        'SSRF': '/api/webhook',
+        'Referrer Bypass': '/api/referrer-check',
+        'Cloud ACL': '/api/cloud-acl-check',
+        'Insecure Direct Object Ref': '/api/user/profile?id=',
+        'Excessive Privileges': '/api/check-permission',
+        'Method Tampering': 'Any endpoint',
+        'Forced Browsing': '/api/admin/dashboard'
+    };
+    return endpoints[name] || 'Various endpoints';
+}
+
+router.post('/challenges/solve', authenticateToken, (req, res) => {
+    const { challengeId, solution } = req.body;
+    
+    db.get('SELECT * FROM challenges WHERE id = ?', [challengeId], (err, challenge) => {
+        if (challenge && (challenge.name.toLowerCase() === solution.toLowerCase() || solution.toLowerCase().includes(challenge.name.toLowerCase()))) {
+            if (!challenge.solved_by) {
+                db.run('UPDATE challenges SET solved_by = ? WHERE id = ?', [req.user.email, challenge.id]);
+                db.run('UPDATE users SET score = score + ? WHERE id = ?', [challenge.points, req.user.id]);
+                res.json({ success: true, message: 'Challenge solved!', points: challenge.points });
+            } else {
+                res.json({ success: false, message: 'Already solved' });
+            }
+        } else {
+            res.json({ success: false, message: 'Not quite right...' });
+        }
+    });
+});
+
+router.get('/my-challenges', authenticateToken, (req, res) => {
+    db.all('SELECT * FROM challenges', (err, challenges) => {
+        res.json(challenges.map(c => ({
+            ...c,
+            solved: c.solved_by === req.user.email
+        })));
+    });
+});
+
+router.get('/leaderboard', (req, res) => {
+    db.all('SELECT name, score, role FROM users ORDER BY score DESC LIMIT 20', (err, users) => {
+        res.json(users);
+    });
+});
+
+router.get('/cloud-acl-check', (req, res) => {
+    const resource = req.query.resource;
+    const action = req.query.action;
+    
+    res.json({ 
+        resource, 
+        action, 
+        allowed: false,
+        hint: 'This might be vulnerable to ACL bypass...'
+    });
+});
+
+router.get('/referrer-check', (req, res) => {
+    const referer = req.headers.referer || req.headers.referrer;
+    
+    if (referer && referer.includes('owl-shop')) {
+        return res.json({ access: 'granted', hint: 'Referer validation might be bypassable' });
+    }
+    
+    res.json({ access: 'denied', hint: 'Try spoofing the referer header' });
+});
+
+router.post('/host-injection', (req, res) => {
+    const host = req.headers.host;
+    
+    if (host && (host.includes('admin') || host.includes('internal'))) {
+        return res.json({ access: 'granted', zone: 'admin', hint: 'Host header injection possible!' });
+    }
+    
+    res.json({ access: 'restricted', hint: 'Try manipulating the Host header' });
+});
+
+router.get('/internal/admin', (req, res) => {
+    const internalKey = req.headers['x-internal-key'];
+    
+    if (internalKey === 'admin-secret-key') {
+        return res.json({ access: 'granted', data: 'Internal admin data' });
+    }
+    
+    res.status(403).json({ error: 'Internal key required', hint: 'Keys might be exposed in config files' });
+});
+
+router.get('/user/profile', (req, res) => {
+    const userId = req.query.id;
+    
+    if (userId) {
+        const user = users.find(u => u.id === parseInt(userId));
+        if (user) {
+            return res.json(user);
+        }
+    }
+    
+    res.json(users);
+});
+
+router.get('/user/orders', (req, res) => {
+    const uid = req.query.user_id;
+    
+    if (uid) {
+        const userOrders = orders.filter(o => o.user_id === parseInt(uid));
+        return res.json(userOrders);
+    }
+    
+    res.json(orders);
+});
+
+router.get('/admin/dashboard', (req, res) => {
+    const asUser = req.query.as_user;
+    
+    if (asUser) {
+        const user = users.find(u => u.id === parseInt(asUser));
+        if (user) {
+            return res.json({ 
+                message: 'Admin dashboard accessed as ' + user.username,
+                user: user,
+                admin_data: 'Sensitive admin information here'
+            });
+        }
+    }
+    
+    res.json({ admin: true, data: 'Dashboard data' });
+});
+
+router.post('/vote', (req, res) => {
+    const { vote } = req.body;
+    const referer = req.headers.referer;
+    
+    if (referer && referer.includes('localhost')) {
+        return res.json({ voted: true, message: 'Vote recorded' });
+    }
+    
+    res.json({ error: 'Invalid referer' });
+});
+
+router.get('/admin/sensitive', (req, res) => {
+    const host = req.headers.host;
+    
+    if (host && host.includes('internal')) {
+        return res.json({ data: 'Internal admin data exposed!' });
+    }
+    
+    res.status(403).json({ error: 'Access denied' });
 });
 
 module.exports = router;

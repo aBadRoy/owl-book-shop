@@ -10,6 +10,7 @@ const mysql = require('mysql2/promise');
 const axios = require('axios');
 const bcrypt = require('bcryptjs');
 const { v4: uuidv4 } = require('uuid');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -29,40 +30,30 @@ app.use(session({
     cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 }
 }));
 
+const JWT_SECRET = 'my-secret-key-vulnerable';
+
 const db = {
     mysql: null,
     sqlite: null,
     mongodb: null
 };
 
-const levels = {
-    EASY: ['sql-get', 'sql-post', 'xss-reflected', 'xss-stored'],
-    MEDIUM: ['idor', 'pathtrave', 'ssrf', 'lfi', 'rfi', 'rate-limit'],
-    HARD: ['cmd-injection-linux', 'cmd-injection-windows', 'role-bypass', 'xss-dom'],
-    IMPOSSIBLE: ['cloud-acl', 'referrer-injection', 'host-header', 'excessive-privs', 'missing-authz', 'no-sqli-mongo']
-};
-
 const vulnerabilities = {
-    sqlGet: { level: 'EASY', category: 'Injection', cwe: 'CWE-89', name: 'SQL Injection (GET)', points: 100 },
-    sqlPost: { level: 'EASY', category: 'Injection', cwe: 'CWE-89', name: 'SQL Injection (POST)', points: 100 },
-    xssReflected: { level: 'EASY', category: 'XSS', cwe: 'CWE-79', name: 'Reflected XSS', points: 100 },
-    xssStored: { level: 'EASY', category: 'XSS', cwe: 'CWE-79', name: 'Stored XSS', points: 150 },
-    idor: { level: 'MEDIUM', category: 'Access Control', cwe: 'CWE-639', name: 'Insecure Direct Object Reference', points: 200 },
-    pathTraversal: { level: 'MEDIUM', category: 'Access Control', cwe: 'CWE-22', name: 'Path Traversal', points: 200 },
-    ssrf: { level: 'MEDIUM', category: 'Server-Side', cwe: 'CWE-918', name: 'Server-Side Request Forgery', points: 250 },
-    lfi: { level: 'MEDIUM', category: 'File Inclusion', cwe: 'CWE-98', name: 'Local File Inclusion', points: 200 },
-    rfi: { level: 'MEDIUM', category: 'File Inclusion', cwe: 'CWE-98', name: 'Remote File Inclusion', points: 250 },
-    rateLimitBypass: { level: 'MEDIUM', category: 'Access Control', cwe: 'CWE-799', name: 'API Rate Limit Bypass', points: 150 },
-    cmdLinux: { level: 'HARD', category: 'Injection', cwe: 'CWE-78', name: 'Command Injection (Linux)', points: 300 },
-    cmdWindows: { level: 'HARD', category: 'Injection', cwe: 'CWE-78', name: 'Command Injection (Windows)', points: 300 },
-    roleBypass: { level: 'HARD', category: 'Access Control', cwe: 'CWE-285', name: 'Role-Based Access Bypass', points: 350 },
-    xssDom: { level: 'HARD', category: 'XSS', cwe: 'CWE-79', name: 'DOM-based XSS', points: 300 },
-    cloudAcl: { level: 'IMPOSSIBLE', category: 'Cloud Security', cwe: 'CWE-284', name: 'Cloud ACL Misconfiguration', points: 500 },
-    referrerInjection: { level: 'IMPOSSIBLE', category: 'Access Control', cwe: 'CWE-346', name: 'Referrer Header Injection', points: 450 },
-    hostHeader: { level: 'IMPOSSIBLE', category: 'Access Control', cwe: 'CWE-346', name: 'Host Header Attack', points: 400 },
-    excessivePrivs: { level: 'IMPOSSIBLE', category: 'Access Control', cwe: 'CWE-269', name: 'Excessive Privileges', points: 500 },
-    missingAuthz: { level: 'IMPOSSIBLE', category: 'Access Control', cwe: 'CWE-862', name: 'Missing Authorization', points: 450 },
-    noSqlMongo: { level: 'IMPOSSIBLE', category: 'NoSQL Injection', cwe: 'CWE-943', name: 'NoSQL Injection (MongoDB)', points: 500 }
+    verticalRbac: { level: 'EASY', category: 'Vertical RBAC', cwe: 'CWE-269', name: 'Privilege Escalation via Mass Assignment', points: 150 },
+    horizontalRbac: { level: 'EASY', category: 'Horizontal RBAC', cwe: 'CWE-639', name: 'User Data Access via IDOR', points: 200 },
+    idor: { level: 'EASY', category: 'IDOR', cwe: 'CWE-639', name: 'Insecure Direct Object Reference', points: 200 },
+    missingAuth: { level: 'EASY', category: 'Missing Auth', cwe: 'CWE-862', name: 'Missing Authorization', points: 150 },
+    massAssignment: { level: 'MEDIUM', category: 'Mass Assignment', cwe: 'CWE-915', name: 'Mass Assignment in Profile Update', points: 250 },
+    headerBypass: { level: 'MEDIUM', category: 'Header Bypass', cwe: 'CWE-346', name: 'X-Original-URL Header Bypass', points: 250 },
+    methodTamper: { level: 'MEDIUM', category: 'Method Tampering', cwe: 'CWE-284', name: 'HTTP Method Tampering', points: 200 },
+    forcedBrowse: { level: 'MEDIUM', category: 'Forced Browsing', cwe: 'CWE-425', name: 'Direct Access to Hidden URLs', points: 200 },
+    pathTraversal: { level: 'HARD', category: 'Path Traversal', cwe: 'CWE-22', name: 'Path Traversal in File Viewer', points: 300 },
+    graphql: { level: 'HARD', category: 'GraphQL', cwe: 'CWE-639', name: 'GraphQL IDOR & Introspection', points: 350 },
+    sensitiveData: { level: 'HARD', category: 'Sensitive Data', cwe: 'CWE-200', name: 'Hardcoded Tokens & API Keys', points: 400 },
+    excessivePriv: { level: 'HARD', category: 'Excessive Privilege', cwe: 'CWE-269', name: 'Command Injection via API', points: 350 },
+    referrerBypass: { level: 'IMPOSSIBLE', category: 'Referrer Bypass', cwe: 'CWE-346', name: 'Referrer Header Injection', points: 450 },
+    hostHeader: { level: 'IMPOSSIBLE', category: 'Host Header', cwe: 'CWE-346', name: 'Host Header Injection', points: 400 },
+    rateLimit: { level: 'IMPOSSIBLE', category: 'Rate Limit', cwe: 'CWE-799', name: 'Missing Rate Limiting', points: 500 }
 };
 
 function isAuthenticated(req) {
@@ -82,7 +73,7 @@ function checkRateLimit(req, res, next) {
     
     if (global.rateLimitStore[key]) {
         const count = global.rateLimitStore[key];
-        if (count > 10) {
+        if (count > 100) {
             return res.status(429).json({ error: 'Rate limit exceeded', retryAfter: 60 });
         }
         global.rateLimitStore[key]++;
@@ -90,30 +81,15 @@ function checkRateLimit(req, res, next) {
         global.rateLimitStore[key] = 1;
     }
     
-    setTimeout(() => {
-        if (global.rateLimitStore[key]) global.rateLimitStore[key]--;
-    }, 60000);
-    
     next();
 }
 
 app.get('/', (req, res) => {
-    res.render('index', { user: req.session.user, vulnerabilities, levels });
+    res.render('hacker-lab', { user: req.session.user, vulnerabilities });
 });
 
-app.get('/level/:level', (req, res) => {
-    const { level } = req.params;
-    const validLevels = ['easy', 'medium', 'hard', 'impossible'];
-    
-    if (!validLevels.includes(level.toLowerCase())) {
-        return res.status(404).render('error', { message: 'Level not found' });
-    }
-    
-    const levelVulns = Object.entries(vulnerabilities)
-        .filter(([_, v]) => v.level.toUpperCase() === level.toUpperCase())
-        .map(([key, v]) => ({ key, ...v }));
-    
-    res.render('level', { level: level.toLowerCase(), vulnerabilities: levelVulns });
+app.get('/hacker-lab', (req, res) => {
+    res.render('hacker-lab', { user: req.session.user, vulnerabilities });
 });
 
 app.get('/register', (req, res) => {
@@ -288,29 +264,6 @@ app.post('/api/books/add', async (req, res) => {
     }
 });
 
-app.get('/books/search', async (req, res) => {
-    const { query } = req.query;
-    
-    try {
-        if (!db.mysql) {
-            db.mysql = await mysql.createConnection({
-                host: 'localhost',
-                user: 'root',
-                password: '',
-                database: 'owl_shop'
-            });
-        }
-        
-        const [results] = await db.mysql.execute(
-            `SELECT * FROM books WHERE title LIKE '%${query}%' OR author LIKE '%${query}%'`
-        );
-        
-        res.render('search-results', { books: results, query });
-    } catch (err) {
-        res.status(500).render('error', { message: err.message });
-    }
-});
-
 app.get('/book/:id', async (req, res) => {
     const { id } = req.params;
     
@@ -331,84 +284,6 @@ app.get('/book/:id', async (req, res) => {
         }
         
         res.render('book-detail', { book: books[0] });
-    } catch (err) {
-        res.status(500).render('error', { message: err.message });
-    }
-});
-
-app.post('/book/:id/review', async (req, res) => {
-    const { id } = req.params;
-    const { review, rating } = req.body;
-    const username = req.session.user ? req.session.user.username : 'Anonymous';
-    
-    try {
-        if (!db.mysql) {
-            db.mysql = await mysql.createConnection({
-                host: 'localhost',
-                user: 'root',
-                password: '',
-                database: 'owl_shop'
-            });
-        }
-        
-        await db.mysql.execute(
-            'INSERT INTO reviews (book_id, username, review, rating) VALUES (?, ?, ?, ?)',
-            [id, username, review, rating]
-        );
-        
-        res.redirect(`/book/${id}`);
-    } catch (err) {
-        res.status(500).render('error', { message: err.message });
-    }
-});
-
-app.get('/book-reviews/:id', async (req, res) => {
-    const { id } = req.params;
-    
-    try {
-        if (!db.mysql) {
-            db.mysql = await mysql.createConnection({
-                host: 'localhost',
-                user: 'root',
-                password: '',
-                database: 'owl_shop'
-            });
-        }
-        
-        const [reviews] = await db.mysql.execute(
-            'SELECT * FROM reviews WHERE book_id = ?',
-            [id]
-        );
-        
-        res.json(reviews);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.get('/user/profile/:id', async (req, res) => {
-    const { id } = req.params;
-    
-    try {
-        if (!db.mysql) {
-            db.mysql = await mysql.createConnection({
-                host: 'localhost',
-                user: 'root',
-                password: '',
-                database: 'owl_shop'
-            });
-        }
-        
-        const [users] = await db.mysql.execute('SELECT * FROM users WHERE id = ?', [id]);
-        
-        if (users.length === 0) {
-            return res.status(404).render('error', { message: 'User not found' });
-        }
-        
-        const userData = users[0];
-        delete userData.password;
-        
-        res.render('user-profile', { profileUser: userData });
     } catch (err) {
         res.status(500).render('error', { message: err.message });
     }
@@ -603,7 +478,7 @@ app.post('/admin/settings/update', async (req, res) => {
 
 app.get('/admin/export/users', async (req, res) => {
     if (!isAuthenticated(req) || req.session.user.role !== 'admin') {
-        return res.status(403).json({ error: 'Admin access required' });
+        return res.status(403).render('error', { message: 'Admin access required' });
     }
     
     try {
@@ -802,56 +677,6 @@ app.get('/admin/logs', (req, res) => {
     }
 });
 
-app.get('/api/mongo/users', async (req, res) => {
-    const { username, email } = req.query;
-    
-    try {
-        const { MongoClient } = require('mongodb');
-        const client = new MongoClient('mongodb://localhost:27017');
-        await client.connect();
-        
-        const db = client.db('owl_shop');
-        const query = {};
-        
-        if (username) query.username = username;
-        if (email) query.email = email;
-        
-        const users = await db.collection('mongo_users').find(query).toArray();
-        await client.close();
-        
-        res.json(users);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.post('/api/mongo/login', async (req, res) => {
-    const { username, password } = req.body;
-    
-    try {
-        const { MongoClient, ObjectId } = require('mongodb');
-        const client = new MongoClient('mongodb://localhost:27017');
-        await client.connect();
-        
-        const db = client.db('owl_shop');
-        
-        const query = {
-            $where: `this.username == '${username}' && this.password == '${password}'`
-        };
-        
-        const user = await db.collection('mongo_users').findOne(query);
-        await client.close();
-        
-        if (user) {
-            res.json({ success: true, user });
-        } else {
-            res.status(401).json({ error: 'Invalid credentials' });
-        }
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
 app.get('/api/validate-token', (req, res) => {
     const { token } = req.query;
     
@@ -908,35 +733,6 @@ app.get('/redirect', (req, res) => {
     res.render('redirect-demo');
 });
 
-app.post('/webhook/process', (req, res) => {
-    const { callback_url, data } = req.body;
-    
-    if (callback_url) {
-        try {
-            axios.post(callback_url, { status: 'processed', data });
-        } catch (err) {
-            console.error('Webhook callback failed:', err.message);
-        }
-    }
-    
-    res.json({ success: true });
-});
-
-app.get('/.well-known/security.txt', (req, res) => {
-    const host = req.headers.host || 'localhost';
-    res.send(`Contact: admin@${host}\n`);
-});
-
-app.get('/sitemap.xml', (req, res) => {
-    const host = req.headers.host || 'localhost';
-    res.send(`<?xml version="1.0"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>http://${host}/</loc></url>
-  <url><loc>http://${host}/books</loc></url>
-  <url><loc>http://${host}/admin</loc></url>
-</urlset>`);
-});
-
 app.get('/vhost', (req, res) => {
     const host = req.headers.host;
     res.render('vhost-demo', { host });
@@ -986,6 +782,26 @@ app.get('/debug/session', (req, res) => {
     });
 });
 
+app.get('/.well-known/security.txt', (req, res) => {
+    const host = req.headers.host || 'localhost';
+    res.send(`Contact: admin@${host}\n`);
+});
+
+app.get('/sitemap.xml', (req, res) => {
+    const host = req.headers.host || 'localhost';
+    res.send(`<?xml version="1.0"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>http://${host}/</loc></url>
+  <url><loc>http://${host}/books</loc></url>
+  <url><loc>http://${host}/admin</loc></url>
+</urlset>`);
+});
+
+app.get('/vhost', (req, res) => {
+    const host = req.headers.host;
+    res.render('vhost-demo', { host });
+});
+
 app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(500).render('error', { message: 'Something went wrong!' });
@@ -995,17 +811,28 @@ app.listen(PORT, () => {
     console.log(`
     ╔════════════════════════════════════════════════════════════╗
     ║                                                            ║
-    ║   🦉 OWL BOOK SHOP - Advanced Vulnerable App v4.0         ║
+    ║   🦉 OWL BOOK SHOP - RBAC Exploitation Lab v5.0          ║
     ║                                                            ║
     ║   ⚠️  FOR EDUCATIONAL PURPOSE ONLY ⚠️                      ║
     ║                                                            ║
     ║   Server running on: http://localhost:${PORT}               ║
     ║                                                            ║
-    ║   Difficulty Levels:                                       ║
-    ║   ├── EASY 🟢 (SQLi, XSS basics)                         ║
-    ║   ├── MEDIUM 🟡 (IDOR, Path Traversal, SSRF)              ║
-    ║   ├── HARD 🔴 (Command Injection, Role Bypass)           ║
-    ║   └── IMPOSSIBLE 💀 (Cloud ACL, Subtle Flaws)             ║
+    ║   RBAC Vulnerabilities:                                    ║
+    ║   ├── VERTICAL_RBAC (Privilege Escalation)                ║
+    ║   ├── HORIZONTAL_RBAC (User Data Access)                  ║
+    ║   ├── IDOR (Insecure Direct Object Reference)             ║
+    ║   ├── MISSING_AUTH (Missing Authorization)                 ║
+    ║   ├── MASS_ASSIGNMENT (Bulk Parameter Injection)           ║
+    ║   ├── HEADER_BYPASS (X-Original-URL)                      ║
+    ║   ├── METHOD_TAMPER (HTTP Method Override)                 ║
+    ║   ├── FORCED_BROWSE (Direct Admin Access)                 ║
+    ║   ├── PATH_TRAVERSAL (Directory Traversal)                 ║
+    ║   ├── GRAPHQL (Introspection IDOR)                        ║
+    ║   ├── SENSITIVE_DATA (Hardcoded Tokens)                    ║
+    ║   ├── EXCESSIVE_PRIV (Command Injection)                   ║
+    ║   ├── REFERRER_BYPASS (Referer Injection)                  ║
+    ║   ├── HOST_HEADER (Host Header Injection)                  ║
+    ║   └── RATE_LIMIT (No Rate Limiting)                       ║
     ║                                                            ║
     ╚════════════════════════════════════════════════════════════╝
     `);

@@ -42,6 +42,10 @@ router.get('/scoreboard', (req, res) => {
     res.sendFile(path.join(__dirname, '../public/scoreboard.html'));
 });
 
+router.get('/challenges', (req, res) => {
+    res.sendFile(path.join(__dirname, '../public/challenges.html'));
+});
+
 router.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, '../public/admin.html'));
 });

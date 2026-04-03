@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scoreboard - HACK_CTF</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-card: #1a1a2e; --accent-green: #00ff41; --accent-red: #ff0040; --accent-yellow: #ffff00; --accent-cyan: #00d4ff; --accent-purple: #bf00ff; --text-primary: #e0e0e0; --text-secondary: #808080; --border: #333; }
+        body { font-family: 'JetBrains Mono', monospace; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; }
+        .navbar { background: var(--bg-secondary); border-bottom: 2px solid var(--accent-green); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--accent-green); text-shadow: 0 0 10px var(--accent-green); }
+        .logo span { color: var(--accent-red); }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: var(--text-primary); text-decoration: none; padding: 0.5rem 1rem; border: 1px solid transparent; transition: all 0.3s; font-size: 0.9rem; text-transform: uppercase; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent-green); border-color: var(--accent-green); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .hero { text-align: center; padding: 3rem 2rem; background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card)); border: 1px solid var(--border); margin-bottom: 3rem; }
+        .hero h1 { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; color: var(--accent-green); text-shadow: 0 0 15px var(--accent-green); margin-bottom: 1rem; }
+        .hero p { color: var(--text-secondary); }
+        .scoreboard { width: 100%; border-collapse: collapse; background: var(--bg-card); border: 1px solid var(--border); }
+        .scoreboard th { background: var(--bg-secondary); color: var(--accent-green); padding: 1rem; text-align: left; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--accent-green); }
+        .scoreboard td { padding: 1rem; border-bottom: 1px solid var(--border); }
+        .scoreboard tr:hover { background: rgba(0,255,65,0.05); }
+        .rank { font-weight: 700; font-size: 1.2rem; }
+        .rank-1 { color: var(--accent-yellow); text-shadow: 0 0 10px var(--accent-yellow); }
+        .rank-2 { color: var(--accent-cyan); }
+        .rank-3 { color: var(--accent-purple); }
+        .username { font-weight: 700; color: var(--accent-cyan); }
+        .role-badge { display: inline-block; padding: 0.2rem 0.5rem; font-size: 0.7rem; text-transform: uppercase; border-radius: 3px; }
+        .role-badge.admin { background: var(--accent-red); color: white; }
+        .role-badge.superadmin { background: var(--accent-purple); color: white; }
+        .role-badge.user { background: var(--accent-cyan); color: var(--bg-primary); }
+        .score { font-weight: 700; color: var(--accent-yellow); text-shadow: 0 0 10px var(--accent-yellow); font-size: 1.1rem; }
+        footer { text-align: center; padding: 2rem; margin-top: 3rem; border-top: 1px solid var(--border); color: var(--text-secondary); }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0.5; } }
+        .blink { animation: blink 1s infinite; }
+        @media (max-width: 768px) { .scoreboard { font-size: 0.85rem; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">HACK<span>_</span>CTF</div>
+        <ul class="nav-links">
+            <li><a href="/">HOME</a></li>
+            <li><a href="/challenges">CHALLENGES</a></li>
+            <li><a href="/scoreboard" class="active">SCOREBOARD</a></li>
+            <li><a href="/login">LOGIN</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>SCOREBOARD</h1>
+            <p>Top hackers on the leaderboard</p>
+        </div>
+
+        <table class="scoreboard">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% users.forEach((user, index) => { %>
+                    <tr>
+                        <td class="rank rank-<%= index + 1 %>"><%= index + 1 %></td>
+                        <td class="username"><%= user.username %></td>
+                        <td><span class="role-badge <%= user.role %>"><%= user.role %></span></td>
+                        <td class="score"><%= user.score %></td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+
+    <footer>
+        <p>HACK_CTF // Vulnerability Hunting Ground v1.0</p>
+        <p class="blink">[ EDUCATIONAL USE ONLY ]</p>
+    </footer>
+</body>
+</html>
