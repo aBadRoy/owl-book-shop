@@ -738,16 +738,12 @@ router.get('/download', (req, res) => {
     const baseDir = path.join(__dirname, '../');
     const filePath = path.join(baseDir, file);
     
-    if (filePath.startsWith(baseDir)) {
-        fs.readFile(filePath, 'utf8', (err, data) => {
-            if (err) {
-                return res.status(404).json({ error: 'File not found' });
-            }
-            res.json({ content: data });
-        });
-    } else {
-        res.status(403).json({ error: 'Access denied' });
-    }
+    fs.readFile(filePath, 'utf8', (err, data) => {
+        if (err) {
+            return res.status(404).json({ error: 'File not found' });
+        }
+        res.json({ content: data });
+    });
 });
 
 router.get('/debug', (req, res) => {
